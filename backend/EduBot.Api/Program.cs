@@ -6,14 +6,21 @@ using EduBot.Api.Modules.Identity.Entities;
 using EduBot.Api.Modules.Identity.Services;
 using EduBot.Api.Shared.Behaviors;
 using EduBot.Api.Shared.Exceptions;
+using EduBot.Api.Shared.Interfaces;
+using EduBot.Api.Shared.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Services Scopes
+builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 builder
     .Services.AddOpenApi()
@@ -96,6 +103,13 @@ builder.Services.AddCors(options =>
     );
 });
 
+// Bigger Server File Receive To 500Mb
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 500 * 1024 * 1024);
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 500L * 1024 * 1024;
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -126,8 +140,18 @@ using (var scope = app.Services.CreateScope())
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
-
 app.UseCors("AppPolicy");
+
+// To Access Folder On OS
+var storagePath = builder.Configuration["Storage:RootPath"] ?? "/home/pi/edubot-storage";
+Directory.CreateDirectory(storagePath);
+app.UseStaticFiles(
+    new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(storagePath),
+        RequestPath = "/edubot-storage",
+    }
+);
 
 app.UseAuthentication();
 app.UseAuthorization();
