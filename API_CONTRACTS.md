@@ -1,17 +1,56 @@
-## EduBot - API Contracts
+# EduBot - API Contracts
 
-الملف ده بنوثق فيه طريقة التواصل بين أجزاء المشروع، سواء عن طريق HTTP APIs أو Real-time Events، عشان كل تيم يعرف الداتا اللي بيستقبلها وبيبعتها.
+الملف ده هو المرجع الموحد بين تيم الـ Frontend والـ Backend والـ AI.
+هتلاقي هنا الـ APIs الموجودة حاليًا، شكل الداتا اللي بتتبعت وبتترجع، والـ Enums المستخدمة فيها.
 
-## 1. .NET Backend
+---
 
-### Authentication
+# قواعد عامة
 
-#### Login
+## شكل رد السيرفر
+
+كل APIs الـ .NET بترجع نفس الشكل:
+
+```json
+{
+  "isSuccess": true,
+  "message": "Operation completed successfully.",
+  "data": {},
+  "errors": null
+}
+```
+
+- `isSuccess`: هل العملية نجحت؟
+- `message`: رسالة توضح نتيجة العملية.
+- `data`: الداتا المطلوبة، أو `null` لو مفيش داتا.
+- `errors`: تفاصيل الأخطاء، وبتكون `null` لو العملية نجحت.
+
+## Authentication
+
+أي Endpoint مكتوب عنده `Required (Admin Role)` لازم تبعت معاه الـ Token في الـ Headers:
+
+```http
+Authorization: Bearer <your_token>
+```
+
+## Enums
+
+الـ Enums بتتبعت وبتترجع كـ Strings، مش أرقام.
+لازم تستخدم نفس الاسم المكتوب بالظبط، زي `Grade12` أو `FirstTerm`.
+
+---
+
+# 1. .NET Backend
+
+## Authentication
+
+### Login
+
+تسجيل الدخول والحصول على JWT Token.
 
 - **Endpoint:** `POST /api/auth/login`
-- **Description:** تسجيل الدخول والحصول على JWT Token.
-- **Used By:** Frontend (Admin / Teacher / Student).
-- **Authentication:** Not Required.
+- **Used By:** Admin / Teacher / Student Frontend
+- **Authentication:** Not Required
 
 **Request:**
 
@@ -37,14 +76,36 @@
 
 ---
 
-### Classrooms
+## Classrooms
 
-#### Create Classroom
+إدارة الفصول الدراسية من الـ Admin Dashboard.
+
+### GradeLevelEnum
+
+المرحلة الدراسية للفصل.
+
+```text
+Grade1
+Grade2
+Grade3
+Grade4
+Grade5
+Grade6
+Grade7
+Grade8
+Grade9
+Grade10
+Grade11
+Grade12
+```
+
+### Create Classroom
+
+إضافة فصل جديد. مينفعش يتكرر نفس اسم الفصل في نفس المرحلة الدراسية.
 
 - **Endpoint:** `POST /api/classrooms`
-- **Description:** إضافة فصل جديد بالاسم والمرحلة الدراسية مع منع تكرار نفس الاسم في نفس المرحلة.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Request:**
 
@@ -70,12 +131,15 @@
 }
 ```
 
-#### Get Classrooms
+### Get Classrooms
+
+جلب كل الفصول، وممكن تختار مرحلة معينة باستخدام `gradeLevelEnum`.
+النتائج بترجع مترتبة بالمرحلة الدراسية ثم اسم الفصل.
 
 - **Endpoint:** `GET /api/classrooms`
-- **Description:** استرجاع كل الفصول مترتبة بالمرحلة الدراسية والاسم، مع إمكانية الفلترة اختيارياً عن طريق `?gradeLevelEnum=Grade12`.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Optional Query:** `?gradeLevelEnum=Grade12`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Response:**
 
@@ -88,23 +152,19 @@
       "id": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
       "gradeLevelEnum": "Grade12",
       "name": "A/1"
-    },
-    {
-      "id": "01a2190f-5fab-70bb-a480-0483c9b3d2ed",
-      "gradeLevelEnum": "Grade12",
-      "name": "A/2"
     }
   ],
   "errors": null
 }
 ```
 
-#### Update Classroom
+### Update Classroom
+
+تعديل اسم الفصل أو المرحلة الدراسية باستخدام الـ `id`.
 
 - **Endpoint:** `PUT /api/classrooms/{id}`
-- **Description:** تعديل اسم الفصل أو مرحلته الدراسية عن طريق الـ `id` مع التأكد من عدم تكراره مع فصل تاني.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Request:**
 
@@ -130,12 +190,13 @@
 }
 ```
 
-#### Delete Classroom
+### Delete Classroom
+
+حذف فصل باستخدام الـ `id`. الحذف بيرفض لو فيه طلبة مرتبطين بالفصل.
 
 - **Endpoint:** `DELETE /api/classrooms/{id}`
-- **Description:** حذف فصل معين عن طريق الـ `id` (بيترفض الحذف لو الفصل مربوط بيه طلبة في جدول `Students`).
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Response:**
 
@@ -150,14 +211,27 @@
 
 ---
 
-### Students
+## Students
 
-#### Create Student
+إدارة الطلبة من الـ Admin Dashboard.
+
+### GradeLevelEnum
+
+الفلتر ده بيستخدم نفس `GradeLevelEnum` الخاص بالمراحل الدراسية:
+
+```text
+Grade1, Grade2, Grade3, Grade4, Grade5, Grade6,
+Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
+```
+
+### Create Student
+
+إضافة طالب وربطه بفصل موجود عن طريق `classroomId`.
+النظام بيولد كود الطالب تلقائيًا بالشكل `STU-YY-XXXX`.
 
 - **Endpoint:** `POST /api/students`
-- **Description:** إضافة طالب جديد بالاسم والفصل (`classroomId`) مع التأكد من وجود الفصل وتوليد كود طالب تلقائي مميز بصيغة `STU-YY-XXXX`.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Request:**
 
@@ -183,12 +257,15 @@
 }
 ```
 
-#### Get Students
+### Get Students
+
+جلب كل الطلبة مع `classroomName` الخاص بكل طالب.
+ممكن نفلتر حسب المرحلة الدراسية باستخدام `gradeLevelEnum`.
 
 - **Endpoint:** `GET /api/students`
-- **Description:** استرجاع كل الطلبة مع أسماء فصولهم مترتبة بالمرحلة الدراسية ثم اسم الطالب، مع إمكانية الفلترة اختيارياً عن طريق `?gradeLevelEnum=Grade12`.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Optional Query:** `?gradeLevelEnum=Grade12`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Response:**
 
@@ -203,25 +280,19 @@
       "studentCode": "STU-26-0482",
       "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
       "classroomName": "A/1"
-    },
-    {
-      "id": "01a21912-9c55-7456-8e21-987654321def",
-      "name": "Sara Ali",
-      "studentCode": "STU-26-1934",
-      "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
-      "classroomName": "A/1"
     }
   ],
   "errors": null
 }
 ```
 
-#### Get Student
+### Get Student
+
+جلب بيانات طالب واحد مع اسم الفصل الخاص بيه.
 
 - **Endpoint:** `GET /api/students/{id}`
-- **Description:** استرجاع بيانات طالب معين واسم فصله عن طريق الـ `id`.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Response:**
 
@@ -240,12 +311,13 @@
 }
 ```
 
-#### Update Student
+### Update Student
+
+تعديل اسم الطالب أو نقله لفصل تاني.
 
 - **Endpoint:** `PUT /api/students/{id}`
-- **Description:** تعديل اسم الطالب أو نقله لفصل تاني عن طريق الـ `id` مع التأكد من وجود الطالب والفصل الجديد في الداتابيز.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Request:**
 
@@ -273,12 +345,13 @@
 }
 ```
 
-#### Delete Student
+### Delete Student
+
+حذف طالب باستخدام الـ `id`.
 
 - **Endpoint:** `DELETE /api/students/{id}`
-- **Description:** حذف طالب معين عن طريق الـ `id` مع التأكد من وجوده.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Response:**
 
@@ -293,16 +366,39 @@
 
 ---
 
-### Curriculum
+## Curriculum
 
-#### Subjects
+الموديول ده مسؤول عن المواد والدروس.
 
-##### Create Subject
+### Subjects
+
+إدارة المواد الدراسية.
+
+#### GradeLevelEnum
+
+المرحلة الدراسية للمادة:
+
+```text
+Grade1, Grade2, Grade3, Grade4, Grade5, Grade6,
+Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
+```
+
+#### TermEnum
+
+الترم الدراسي للمادة:
+
+```text
+FirstTerm
+SecondTerm
+```
+
+#### Create Subject
+
+إنشاء مادة جديدة من غير دروس.
 
 - **Endpoint:** `POST /api/subjects`
-- **Description:** إضافة مادة دراسية جديدة عن طريق الاسم والوصف والمرحلة الدراسية والترم، مع منع تكرار نفس اسم المادة لنفس المرحلة والترم.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Request:**
 
@@ -311,7 +407,7 @@
   "name": "History",
   "description": "World History and Historical Events",
   "gradeLevelEnum": "Grade12",
-  "termEnum": "<TermEnum value>"
+  "termEnum": "FirstTerm"
 }
 ```
 
@@ -326,30 +422,31 @@
     "name": "History",
     "description": "World History and Historical Events",
     "gradeLevelEnum": "Grade12",
-    "termEnum": "<TermEnum value>"
+    "termEnum": "FirstTerm"
   },
   "errors": null
 }
 ```
 
-##### Create Subject With Lessons
+#### Create Subject With Lessons
+
+إنشاء مادة جديدة ورفع ملفات الدروس PDF في نفس الطلب.
+ترتيب الدروس بيتحدد حسب ترتيب الملفات، وعنوان كل درس بيتاخد من اسم الملف.
 
 - **Endpoint:** `POST /api/subjects/with-lessons`
-- **Description:** إضافة مادة دراسية جديدة ورفع ملفات الدروس الخاصة بيها (PDF فقط) في نفس الطلب، مع منع تكرار اسم المادة لنفس المرحلة والترم، وحفظ الملفات وترتيب الدروس تلقائياً حسب ترتيب الرفع (في حالة حدوث خطأ يتم حذف الملفات المرفوعة تلقائياً).
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+- **Content-Type:** `multipart/form-data`
 
-**Request (`multipart/form-data` — Not JSON):**
-
-> الريكوست ده بيتبعت كـ `FormData` (`multipart/form-data`) مش `application/json` عشان بيشيل ملفات Binary مع البيانات النصية.
+الطلب هنا `FormData` مش JSON، عشان بنبعت ملفات.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | String | Yes | اسم المادة الدراسية (بيتعمله Trim تلقائياً) |
-| `description` | String | No | وصف المادة (لو مفيش وصف متبعتش الـ Key أصلاً أو سيبه فاضي، متبعتش كلمة `"null"`) |
-| `gradeLevelEnum` | Enum | Yes | المرحلة الدراسية (مثال: `Grade12`) |
-| `termEnum` | Enum | Yes | الترم الدراسي (مثال: `FirstTerm`) |
-| `files` | File[] (`.pdf`) | Yes | ملف أو أكتر بصيغة PDF فقط (لازم يكون حجمه أكبر من 0) — لرفع أكتر من ملف، ابعت كل ملف بـ Key اسمه `files` |
+| `name` | Text | Yes | اسم المادة |
+| `description` | Text | No | وصف المادة. لو مفيش وصف، متبعتش الحقل |
+| `gradeLevelEnum` | Enum | Yes | مثال: `Grade12` |
+| `termEnum` | Enum | Yes | مثال: `FirstTerm` |
+| `files` | PDF File | Yes | ملفات الدروس. استخدم نفس الـ key لكل ملف |
 
 **Response:**
 
@@ -368,25 +465,18 @@
 }
 ```
 
-
-
 #### Get Subjects
 
+جلب المواد لعرضها في صفحة المواد الرئيسية، من غير تفاصيل الدروس.
+ممكن نفلتر حسب المرحلة أو الترم أو الاتنين مع بعض.
+
 - **Endpoint:** `GET /api/subjects`
-- **Description:** استرجاع كل المواد الدراسية مترتبة بالمرحلة الدراسية ثم الترم ثم اسم المادة، مع إمكانية الفلترة اختيارياً عن طريق `gradeLevelEnum` و `termEnum`.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Optional Query:** `gradeLevelEnum`, `termEnum`
+- **Example:** `GET /api/subjects?gradeLevelEnum=Grade12&termEnum=FirstTerm`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
-**Query Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `gradeLevelEnum` | Enum | No | فلترة المواد حسب المرحلة الدراسية |
-| `termEnum` | Enum | No | فلترة المواد حسب الترم |
-
-**Example:**
-
-`GET /api/subjects?gradeLevelEnum=Grade12&termEnum=<TermEnum value>`
+النتائج بترجع مترتبة حسب المرحلة، ثم الترم، ثم اسم المادة.
 
 **Response:**
 
@@ -396,18 +486,11 @@
   "message": "Subjects Retrieved Successfully",
   "data": [
     {
-      "id": "01a21920-2225-7c77-b2ea-5aeae7fe14ed",
-      "name": "History",
-      "description": "World History and Historical Events",
+      "id": "01a232d6-c778-7ad3-b257-bb08a5c8b123",
+      "name": "Report Writing",
+      "description": null,
       "gradeLevelEnum": "Grade12",
-      "termEnum": "<TermEnum value>"
-    },
-    {
-      "id": "01a21920-5fab-70bb-a480-0483c9b3d2ed",
-      "name": "Mathematics",
-      "description": "Advanced Mathematics",
-      "gradeLevelEnum": "Grade12",
-      "termEnum": "<TermEnum value>"
+      "termEnum": "FirstTerm"
     }
   ],
   "errors": null
@@ -416,10 +499,11 @@
 
 #### Get Subject
 
+جلب بيانات مادة واحدة ومعاها الدروس الخاصة بيها، مترتبة حسب `orderIndex`.
+
 - **Endpoint:** `GET /api/subjects/{id}`
-- **Description:** استرجاع بيانات مادة دراسية معينة ومعاها قائمة الدروس التابعة ليها مترتبة حسب `orderIndex` عن طريق الـ `id`.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
 
 **Response:**
 
@@ -440,13 +524,6 @@
         "orderIndex": 1,
         "lessonStatusEnum": "Uploaded",
         "fileUrl": "lessons/01a232d6-c78b-721f-8a53-3196a0b151b3.pdf"
-      },
-      {
-        "id": "01a232d6-c7a8-7e97-918d-b520fe5a182d",
-        "title": "LEC.#2",
-        "orderIndex": 2,
-        "lessonStatusEnum": "Uploaded",
-        "fileUrl": "lessons/01a232d6-c7a6-75df-8cd0-eedff1636d6c.pdf"
       }
     ]
   },
@@ -454,71 +531,47 @@
 }
 ```
 
-#### Update Subject
+### Lessons
 
-- **Endpoint:** `PUT /api/subjects/{id}`
-- **Description:** تعديل اسم المادة أو وصفها أو المرحلة الدراسية أو الترم عن طريق الـ `id`، مع التأكد من عدم وجود مادة تانية بنفس الاسم في نفس المرحلة والترم.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
+الدروس بتكون تابعة لمادة، وكل درس مرتبط بملف PDF.
 
-**Request:**
+#### LessonStatusEnum
 
-```json
-{
-  "name": "Modern History",
-  "description": "Updated History Description",
-  "gradeLevelEnum": "Grade12",
-  "termEnum": "<TermEnum value>"
-}
-```
+حالة معالجة ملف الدرس:
 
-**Response:**
+| Value | Meaning |
+|---|---|
+| `Uploaded` | الملف اترفع ولسه متعالجش بالـ AI |
+| `Processing` | الملف بيتعالج حاليًا |
+| `Ready` | الدرس جاهز |
+| `Failed` | حصلت مشكلة أثناء معالجة الملف |
 
-```json
-{
-  "isSuccess": true,
-  "message": "Subject Updated Successfully",
-  "data": {
-    "id": "01a21920-2225-7c77-b2ea-5aeae7fe14ed",
-    "name": "Modern History",
-    "description": "Updated History Description",
-    "gradeLevelEnum": "Grade12",
-    "termEnum": "<TermEnum value>"
-  },
-  "errors": null
-}
-```
+> الـ `LessonStatusEnum` ظاهر حاليًا في Response تفاصيل المادة.
 
-#### Delete Subject
+#### ملاحظة عن باقي Enums الخاصة بالـ Curriculum
 
-- **Endpoint:** `DELETE /api/subjects/{id}`
-- **Description:** حذف مادة دراسية معينة عن طريق الـ `id`، مع رفض الحذف لو المادة مرتبطة بأي Lessons.
-- **Used By:** Frontend (Admin Dashboard).
-- **Authentication:** Required (Admin Role).
-
-**Response:**
-
-```json
-{
-  "isSuccess": true,
-  "message": "Subject Removed Successfully",
-  "data": null,
-  "errors": null
-}
-```
+`ChunkTypeEnum` و`EmotionTypeEnum` موجودين في كود الموديول، لكن مش ظاهرين في الـ APIs الموثقة حاليًا. هنضيف قيمهم هنا لما يتحدد عقد الداتا اللي هتتنقل بين الـ Backend والـ AI Service.
 
 ---
 
 # 2. Python AI Service
 
-APIs provided by the Python team will be documented here.
+هنا هنوثق APIs الخاصة بالتواصل بين .NET و FastAPI لمعالجة ملفات PDF وإرجاع محتوى الدروس والـ Chunks.
+
+تفاصيل الـ Request والـ Response هتتضاف لما نتفق عليها مع فريق الـ AI.
 
 ---
 
 # 3. Real-time Communication
 
-SignalR / WebSocket events between the Backend, Robot and Smartboard will be documented here.
+هنا هنوثق أحداث SignalR / WebSocket بين الـ Backend والروبوت والسبورة الذكية.
+
+تفاصيل الـ Events والـ Payload هتتضاف لما نبدأ تنفيذ الـ Sessions والـ Real-time Communication.
 
 ---
 
-**Note:** Every new API or Event should follow the same documentation style, including its purpose, consumer, input and output.
+## ملاحظات
+
+- أي API جديدة لازم تتضاف تحت الموديول المسؤول عنها.
+- أي Enum يظهر في Request أو Response لازم يتوثق تحت الموديول اللي بيستخدمه.
+- مش بنوثق Enum لمجرد إنه موجود في الكود؛ بنوثقه هنا لما يكون جزء من عقد التواصل بين أجزاء المشروع.
