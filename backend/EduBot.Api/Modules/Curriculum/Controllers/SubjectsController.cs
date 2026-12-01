@@ -21,6 +21,18 @@ public class SubjectsController(ISender sender) : BaseApiController
         return HandleResult(result);
     }
 
+    [HttpPost("with-lessons")]
+    public async Task<
+        ActionResult<ApiResponse<CreateSubjectWithLessonsResponseDto>>
+    > CreateSubjectWithLessonsAsync(
+        [FromForm] CreateSubjectWithLessonsCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
     [HttpGet]
     public async Task<ActionResult<ApiResponse<List<SubjectDto>>>> GetSubjectsAsync(
         [FromQuery] GetSubjectsQuery query,
@@ -32,7 +44,7 @@ public class SubjectsController(ISender sender) : BaseApiController
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ApiResponse<SubjectDto>>> GetSubjectAsync(
+    public async Task<ActionResult<ApiResponse<SubjectWithLessonsDto>>> GetSubjectAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken
     )

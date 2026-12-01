@@ -1,12 +1,12 @@
-# EduBot - API Contracts
+## EduBot - API Contracts
 
 الملف ده بنوثق فيه طريقة التواصل بين أجزاء المشروع، سواء عن طريق HTTP APIs أو Real-time Events، عشان كل تيم يعرف الداتا اللي بيستقبلها وبيبعتها.
 
-# 1. .NET Backend
+## 1. .NET Backend
 
-## Authentication
+### Authentication
 
-### Login
+#### Login
 
 - **Endpoint:** `POST /api/auth/login`
 - **Description:** تسجيل الدخول والحصول على JWT Token.
@@ -37,9 +37,9 @@
 
 ---
 
-## Classrooms
+### Classrooms
 
-### Create Classroom
+#### Create Classroom
 
 - **Endpoint:** `POST /api/classrooms`
 - **Description:** إضافة فصل جديد بالاسم والمرحلة الدراسية مع منع تكرار نفس الاسم في نفس المرحلة.
@@ -70,7 +70,7 @@
 }
 ```
 
-### Get Classrooms
+#### Get Classrooms
 
 - **Endpoint:** `GET /api/classrooms`
 - **Description:** استرجاع كل الفصول مترتبة بالمرحلة الدراسية والاسم، مع إمكانية الفلترة اختيارياً عن طريق `?gradeLevelEnum=Grade12`.
@@ -99,7 +99,7 @@
 }
 ```
 
-### Update Classroom
+#### Update Classroom
 
 - **Endpoint:** `PUT /api/classrooms/{id}`
 - **Description:** تعديل اسم الفصل أو مرحلته الدراسية عن طريق الـ `id` مع التأكد من عدم تكراره مع فصل تاني.
@@ -130,7 +130,7 @@
 }
 ```
 
-### Delete Classroom
+#### Delete Classroom
 
 - **Endpoint:** `DELETE /api/classrooms/{id}`
 - **Description:** حذف فصل معين عن طريق الـ `id` (بيترفض الحذف لو الفصل مربوط بيه طلبة في جدول `Students`).
@@ -150,9 +150,9 @@
 
 ---
 
-## Students
+### Students
 
-### Create Student
+#### Create Student
 
 - **Endpoint:** `POST /api/students`
 - **Description:** إضافة طالب جديد بالاسم والفصل (`classroomId`) مع التأكد من وجود الفصل وتوليد كود طالب تلقائي مميز بصيغة `STU-YY-XXXX`.
@@ -183,7 +183,7 @@
 }
 ```
 
-### Get Students
+#### Get Students
 
 - **Endpoint:** `GET /api/students`
 - **Description:** استرجاع كل الطلبة مع أسماء فصولهم مترتبة بالمرحلة الدراسية ثم اسم الطالب، مع إمكانية الفلترة اختيارياً عن طريق `?gradeLevelEnum=Grade12`.
@@ -216,7 +216,7 @@
 }
 ```
 
-### Get Student
+#### Get Student
 
 - **Endpoint:** `GET /api/students/{id}`
 - **Description:** استرجاع بيانات طالب معين واسم فصله عن طريق الـ `id`.
@@ -240,7 +240,7 @@
 }
 ```
 
-### Update Student
+#### Update Student
 
 - **Endpoint:** `PUT /api/students/{id}`
 - **Description:** تعديل اسم الطالب أو نقله لفصل تاني عن طريق الـ `id` مع التأكد من وجود الطالب والفصل الجديد في الداتابيز.
@@ -273,7 +273,7 @@
 }
 ```
 
-### Delete Student
+#### Delete Student
 
 - **Endpoint:** `DELETE /api/students/{id}`
 - **Description:** حذف طالب معين عن طريق الـ `id` مع التأكد من وجوده.
@@ -293,11 +293,11 @@
 
 ---
 
-## Curriculum
+### Curriculum
 
-### Subjects
+#### Subjects
 
-#### Create Subject
+##### Create Subject
 
 - **Endpoint:** `POST /api/subjects`
 - **Description:** إضافة مادة دراسية جديدة عن طريق الاسم والوصف والمرحلة الدراسية والترم، مع منع تكرار نفس اسم المادة لنفس المرحلة والترم.
@@ -331,6 +331,44 @@
   "errors": null
 }
 ```
+
+##### Create Subject With Lessons
+
+- **Endpoint:** `POST /api/subjects/with-lessons`
+- **Description:** إضافة مادة دراسية جديدة ورفع ملفات الدروس الخاصة بيها (PDF فقط) في نفس الطلب، مع منع تكرار اسم المادة لنفس المرحلة والترم، وحفظ الملفات وترتيب الدروس تلقائياً حسب ترتيب الرفع (في حالة حدوث خطأ يتم حذف الملفات المرفوعة تلقائياً).
+- **Used By:** Frontend (Admin Dashboard).
+- **Authentication:** Required (Admin Role).
+
+**Request (`multipart/form-data` — Not JSON):**
+
+> الريكوست ده بيتبعت كـ `FormData` (`multipart/form-data`) مش `application/json` عشان بيشيل ملفات Binary مع البيانات النصية.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | String | Yes | اسم المادة الدراسية (بيتعمله Trim تلقائياً) |
+| `description` | String | No | وصف المادة (لو مفيش وصف متبعتش الـ Key أصلاً أو سيبه فاضي، متبعتش كلمة `"null"`) |
+| `gradeLevelEnum` | Enum | Yes | المرحلة الدراسية (مثال: `Grade12`) |
+| `termEnum` | Enum | Yes | الترم الدراسي (مثال: `FirstTerm`) |
+| `files` | File[] (`.pdf`) | Yes | ملف أو أكتر بصيغة PDF فقط (لازم يكون حجمه أكبر من 0) — لرفع أكتر من ملف، ابعت كل ملف بـ Key اسمه `files` |
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Subject With All Lessons Created Successfully",
+  "data": {
+    "id": "01a232d6-c778-7ad3-b257-bb08a5c8b123",
+    "name": "Report Writing",
+    "description": null,
+    "gradeLevelEnum": "Grade12",
+    "termEnum": "FirstTerm"
+  },
+  "errors": null
+}
+```
+
+
 
 #### Get Subjects
 
@@ -379,7 +417,7 @@
 #### Get Subject
 
 - **Endpoint:** `GET /api/subjects/{id}`
-- **Description:** استرجاع بيانات مادة دراسية معينة عن طريق الـ `id`.
+- **Description:** استرجاع بيانات مادة دراسية معينة ومعاها قائمة الدروس التابعة ليها مترتبة حسب `orderIndex` عن طريق الـ `id`.
 - **Used By:** Frontend (Admin Dashboard).
 - **Authentication:** Required (Admin Role).
 
@@ -390,11 +428,27 @@
   "isSuccess": true,
   "message": "Subject Retrieved Successfully",
   "data": {
-    "id": "01a21920-2225-7c77-b2ea-5aeae7fe14ed",
-    "name": "History",
-    "description": "World History and Historical Events",
+    "id": "01a232d6-c778-7ad3-b257-bb08a5c8b123",
+    "name": "Report Writing",
+    "description": null,
     "gradeLevelEnum": "Grade12",
-    "termEnum": "<TermEnum value>"
+    "termEnum": "FirstTerm",
+    "lessons": [
+      {
+        "id": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+        "title": "LEC.#1",
+        "orderIndex": 1,
+        "lessonStatusEnum": "Uploaded",
+        "fileUrl": "lessons/01a232d6-c78b-721f-8a53-3196a0b151b3.pdf"
+      },
+      {
+        "id": "01a232d6-c7a8-7e97-918d-b520fe5a182d",
+        "title": "LEC.#2",
+        "orderIndex": 2,
+        "lessonStatusEnum": "Uploaded",
+        "fileUrl": "lessons/01a232d6-c7a6-75df-8cd0-eedff1636d6c.pdf"
+      }
+    ]
   },
   "errors": null
 }
