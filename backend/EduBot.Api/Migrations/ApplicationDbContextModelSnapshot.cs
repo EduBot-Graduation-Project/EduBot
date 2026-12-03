@@ -59,6 +59,9 @@ namespace EduBot.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AudioUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("BoardText")
                         .IsRequired()
                         .HasColumnType("text");

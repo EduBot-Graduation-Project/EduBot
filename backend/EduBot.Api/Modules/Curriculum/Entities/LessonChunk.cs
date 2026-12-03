@@ -9,6 +9,7 @@ public class LessonChunk
     public required string SpeechText { get; set; }
     public required string BoardText { get; set; }
     public string? ImageUrl { get; set; }
+    public string? AudioUrl { get; set; }
     public ChunkTypeEnum ChunkTypeEnum { get; set; }
     public EmotionTypeEnum EmotionTypeEnum { get; set; }
 
