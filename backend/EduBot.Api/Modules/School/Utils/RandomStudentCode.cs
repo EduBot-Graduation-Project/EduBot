@@ -7,6 +7,6 @@ public static class RandomStudentCode
         var year = DateTime.UtcNow.ToString("yy");
         var randomNum = Random.Shared.Next(10000).ToString("D4");
 
-        return $"STU-{year}-{randomNum}";
+        return $"stu{year}{randomNum}";
     }
 }

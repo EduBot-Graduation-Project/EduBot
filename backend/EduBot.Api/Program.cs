@@ -130,6 +130,7 @@ using (var scope = app.Services.CreateScope())
 
         await IdentitySeeder.SeedRolesAsync(roleManager);
         await IdentitySeeder.SeedAdminAsync(userManager);
+        await IdentitySeeder.SeedOperatorAsync(userManager);
     }
     catch (Exception ex)
     {

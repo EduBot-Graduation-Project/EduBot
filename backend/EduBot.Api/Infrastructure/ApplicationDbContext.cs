@@ -70,7 +70,15 @@ public class ApplicationDbContext(DbContextOptions options)
             .HasForeignKey(lc => lc.LessonPageId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // 4. Store Enums as Strings
+        // 4. Identity Module
+        modelBuilder
+            .Entity<Student>()
+            .HasOne(s => s.User)
+            .WithOne()
+            .HasForeignKey<Student>(s => s.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // 5. Store Enums as Strings
         modelBuilder.Entity<Session>().Property(s => s.SessionStateEnum).HasConversion<string>();
         modelBuilder.Entity<Lesson>().Property(l => l.LessonStatusEnum).HasConversion<string>();
         modelBuilder.Entity<LessonChunk>().Property(lc => lc.ChunkTypeEnum).HasConversion<string>();

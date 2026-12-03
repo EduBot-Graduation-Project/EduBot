@@ -23,8 +23,8 @@ public static class IdentitySeeder
 
     public static async Task SeedAdminAsync(UserManager<ApplicationUser> userManager)
     {
-        var IsAdminExist = await userManager.FindByEmailAsync("admin@edubot.com");
-        if (IsAdminExist == null)
+        var isAdminExist = await userManager.FindByEmailAsync("admin@edubot.com");
+        if (isAdminExist == null)
         {
             var adminUser = new ApplicationUser
             {
@@ -33,12 +33,29 @@ public static class IdentitySeeder
                 EmailConfirmed = true,
             };
 
-            var result = await userManager.CreateAsync(adminUser, "@EduBot123");
+            var result = await userManager.CreateAsync(adminUser, "@Edubot123");
 
             if (result.Succeeded)
-            {
                 await userManager.AddToRoleAsync(adminUser, "Admin");
-            }
+        }
+    }
+
+    public static async Task SeedOperatorAsync(UserManager<ApplicationUser> userManager)
+    {
+        var isOperatorExist = await userManager.FindByEmailAsync("operator@edubot.com");
+        if (isOperatorExist is null)
+        {
+            var operatorUser = new ApplicationUser
+            {
+                Email = "operator@edubot.com",
+                UserName = "operator@edubot.com",
+                EmailConfirmed = true,
+            };
+
+            var result = await userManager.CreateAsync(operatorUser, "@Edubot123");
+
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(operatorUser, "Operator");
         }
     }
 }

@@ -243,11 +243,17 @@ namespace EduBot.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClassroomId");
 
                     b.HasIndex("StudentCode")
+                        .IsUnique();
+
+                    b.HasIndex("UserId")
                         .IsUnique();
 
                     b.ToTable("Students");
@@ -452,7 +458,15 @@ namespace EduBot.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("EduBot.Api.Modules.Identity.Entities.ApplicationUser", "User")
+                        .WithOne()
+                        .HasForeignKey("EduBot.Api.Modules.School.Entities.Student", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Classroom");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("EduBot.Api.Modules.Sessions.Entities.Session", b =>
