@@ -24,7 +24,6 @@
 
     <ItemGroup>
         <Folder Include="Modules\Curriculum\"/>
-        <Folder Include="Modules\Sessions\"/>
     </ItemGroup>
 
 </Project>
