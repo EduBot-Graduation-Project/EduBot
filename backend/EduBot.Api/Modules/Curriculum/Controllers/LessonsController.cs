@@ -1,0 +1,23 @@
+using EduBot.Api.Modules.Curriculum.Features.Lessons;
+using EduBot.Api.Shared.Contracts;
+using EduBot.Api.Shared.Controllers;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EduBot.Api.Modules.Curriculum.Controllers;
+
+[Authorize]
+[Route("api/lessons")]
+public class LessonsController(ISender sender) : BaseApiController
+{
+    [HttpPost("{id:guid}/process-result")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse>> ProcessLessonAsync([FromRoute] Guid id,
+        [FromBody] ApiResponse<ProcessLessonResultData> request,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ProcessLessonResultCommand(id, request), cancellationToken);
+        return HandleResult(result);
+    }
+}
