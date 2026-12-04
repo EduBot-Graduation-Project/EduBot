@@ -8,10 +8,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace EduBot.Api.Modules.Curriculum.Controllers;
 
 [Route("api/subjects")]
-[Authorize(Roles = "Admin")]
+[Authorize]
 public class SubjectsController(ISender sender) : BaseApiController
 {
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<CreateSubjectResponseDto>>> CreateSubjectAsync(
         CreateSubjectCommand command,
         CancellationToken cancellationToken
@@ -22,6 +23,7 @@ public class SubjectsController(ISender sender) : BaseApiController
     }
 
     [HttpPost("with-lessons")]
+    [Authorize(Roles = "Admin")]
     public async Task<
         ActionResult<ApiResponse<CreateSubjectWithLessonsResponseDto>>
     > CreateSubjectWithLessonsAsync(
@@ -34,6 +36,7 @@ public class SubjectsController(ISender sender) : BaseApiController
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,Operator")]
     public async Task<ActionResult<ApiResponse<List<SubjectDto>>>> GetSubjectsAsync(
         [FromQuery] GetSubjectsQuery query,
         CancellationToken cancellationToken
@@ -44,6 +47,7 @@ public class SubjectsController(ISender sender) : BaseApiController
     }
 
     [HttpGet("{id:guid}")]
+    [Authorize(Roles = "Admin,Operator")]
     public async Task<ActionResult<ApiResponse<SubjectWithLessonsDto>>> GetSubjectAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken
@@ -54,6 +58,7 @@ public class SubjectsController(ISender sender) : BaseApiController
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<SubjectDto>>> UpdateSubjectAsync(
         [FromRoute] Guid id,
         [FromBody] UpdateSubjectRequest request,
@@ -74,6 +79,7 @@ public class SubjectsController(ISender sender) : BaseApiController
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse>> RemoveSubjectAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken

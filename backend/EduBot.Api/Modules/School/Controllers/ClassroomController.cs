@@ -8,10 +8,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace EduBot.Api.Modules.School.Controllers;
 
 [Route("api/classrooms")]
-[Authorize(Roles = "Admin")]
+[Authorize]
 public class ClassroomController(ISender sender) : BaseApiController
 {
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<CreateClassroomResponseDto>>> CreateClassroomAsync(
         CreateClassroomCommand command,
         CancellationToken cancellationToken
@@ -22,6 +23,7 @@ public class ClassroomController(ISender sender) : BaseApiController
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,Operator")]
     public async Task<ActionResult<ApiResponse<List<ClassroomResponseDto>>>> GetClassroomsAsync(
         [FromQuery] GetClassroomsQuery query,
         CancellationToken cancellationToken
@@ -32,6 +34,7 @@ public class ClassroomController(ISender sender) : BaseApiController
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<UpdateClassroomResponseDto>>> UpdateClassroomAsync(
         [FromRoute] Guid id,
         [FromBody] UpdateClassroomRequest request,
@@ -46,6 +49,7 @@ public class ClassroomController(ISender sender) : BaseApiController
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse>> RemoveClassroomAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken
