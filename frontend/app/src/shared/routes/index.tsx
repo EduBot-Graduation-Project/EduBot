@@ -8,12 +8,14 @@ import {
   operatorNavigationItems,
   studentNavigationItems,
 } from '@/shared/config/navigation';
-import DashboardLayout from '@/shared/layouts/DashboardLayout';
+import DashboardLayout from '@/shared/layouts/AdminLayout';
 import NotFoundPage from '@/shared/pages/NotFoundPage';
 import { getCurrentUser, getDefaultRouteByRole } from '@/shared/lib/auth';
 import { GuestGuard } from '@/shared/routes/GuestGuard';
 import { RoleGuard } from '@/shared/routes/RoleGuard';
 import StudentsPage from '@/features/students/pages/StudentPage';
+import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage';
+import { SubjectDetailsPage } from '@/features/subjects/pages/SubjectDetailsPage';
 
 // eslint-disable-next-line react-refresh/only-export-components
 function RootRedirect() {
@@ -45,6 +47,8 @@ export const router = createBrowserRouter([
           { path: 'overview', element: <OverviewPage /> },
           { path: 'classrooms', element: <ClassroomsPage /> },
           { path: 'students', element: <StudentsPage /> },
+          { path: 'subjects', element: <SubjectsPage />},
+          { path: 'subjects/:subjectId', element: <SubjectDetailsPage /> },
         ],
       },
     ],
