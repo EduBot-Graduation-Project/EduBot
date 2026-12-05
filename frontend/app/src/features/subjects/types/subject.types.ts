@@ -1,4 +1,4 @@
-import type { GradeLevel } from '@/features/classrooms/types/classroom.types';
+import type { GradeLevel } from '@/shared/utils/grade';
 
 export const TERM_VALUES = ['FirstTerm', 'SecondTerm'] as const;
 export type TermEnum = (typeof TERM_VALUES)[number];
@@ -41,5 +41,10 @@ export interface CreateSubjectPayload {
   description?: string;
   gradeLevelEnum: GradeLevel;
   termEnum: TermEnum;
+  files: File[];
+}
+
+export interface AddLessonsPayload {
+  subjectId: string;
   files: File[];
 }

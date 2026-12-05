@@ -9,8 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EduBot.Api.Modules.Curriculum.Features.Lessons;
 
-public record AddLessonToSubjectCommand(Guid SubjectId, IFormFile File)
-    : IRequest<Result<AddLessonToSubjectResponseDto>>;
+public record AddLessonToSubjectCommand(Guid SubjectId, List<IFormFile> Files)
+    : IRequest<Result<List<AddLessonToSubjectResponseDto>>>;
 
 public record AddLessonToSubjectResponseDto(
     Guid Id,
@@ -24,54 +24,84 @@ public class AddLessonToSubjectCommandValidator : AbstractValidator<AddLessonToS
     public AddLessonToSubjectCommandValidator()
     {
         RuleFor(l => l.SubjectId).NotEmpty();
-        RuleFor(l => l.File).NotEmpty().Must(f => f is not null && f.Length > 0 && string.Equals(
-            Path.GetExtension(f.FileName),
-            ".pdf",
-            StringComparison.OrdinalIgnoreCase
-        ));
+        RuleFor(l => l.Files)
+            .NotEmpty()
+            .WithMessage("At least one PDF file is required.");
+
+        RuleForEach(l => l.Files)
+            .Must(f => f is not null && f.Length > 0 && string.Equals(
+                Path.GetExtension(f.FileName),
+                ".pdf",
+                StringComparison.OrdinalIgnoreCase
+            ))
+            .WithMessage("Only non-empty PDF files are allowed.");
     }
 }
 
 public class AddLessonToSubjectHandler(ApplicationDbContext context, IFileStorageService fileStorageService)
-    : IRequestHandler<AddLessonToSubjectCommand, Result<AddLessonToSubjectResponseDto>>
+    : IRequestHandler<AddLessonToSubjectCommand, Result<List<AddLessonToSubjectResponseDto>>>
 {
-    public async Task<Result<AddLessonToSubjectResponseDto>> Handle(AddLessonToSubjectCommand request,
+    public async Task<Result<List<AddLessonToSubjectResponseDto>>> Handle(
+        AddLessonToSubjectCommand request,
         CancellationToken cancellationToken)
     {
         var subject = await context.Subjects.FirstOrDefaultAsync(s => s.Id == request.SubjectId, cancellationToken);
-        if (subject is null) return Result<AddLessonToSubjectResponseDto>.NotFound("Subject Not Found");
+        if (subject is null)
+            return Result<List<AddLessonToSubjectResponseDto>>.NotFound("Subject Not Found");
 
-        var maxOrder = await context.Lessons.Where(l => l.SubjectId == subject.Id)
+        var maxOrder = await context.Lessons
+            .Where(l => l.SubjectId == subject.Id)
             .MaxAsync(l => (int?)l.OrderIndex, cancellationToken) ?? 0;
 
-        string? fileUrl = null;
+        var savedFileUrls = new List<string>();
+        var createdLessons = new List<Lesson>();
 
         try
         {
-            fileUrl = await fileStorageService.SaveFileAsync(request.File, "lessons", cancellationToken);
-
-            var lesson = new Lesson
+            for (var i = 0; i < request.Files.Count; i++)
             {
-                Title = Path.GetFileNameWithoutExtension(request.File.FileName),
-                LessonStatusEnum = LessonStatusEnum.Uploaded,
-                OrderIndex = maxOrder + 1,
-                FileUrl = fileUrl,
-                SubjectId = subject.Id
-            };
+                var file = request.Files[i];
+                var fileUrl = await fileStorageService.SaveFileAsync(file, "lessons", cancellationToken);
+                savedFileUrls.Add(fileUrl);
 
-            context.Lessons.Add(lesson);
+                var lesson = new Lesson
+                {
+                    Title = Path.GetFileNameWithoutExtension(file.FileName),
+                    LessonStatusEnum = LessonStatusEnum.Uploaded,
+                    OrderIndex = maxOrder + i + 1,
+                    FileUrl = fileUrl,
+                    SubjectId = subject.Id
+                };
 
+                createdLessons.Add(lesson);
+            }
+
+            context.Lessons.AddRange(createdLessons);
             await context.SaveChangesAsync(cancellationToken);
 
-            var response = new AddLessonToSubjectResponseDto(lesson.Id, lesson.Title, lesson.OrderIndex,
-                LessonStatusEnum.Uploaded, fileUrl);
-            return Result<AddLessonToSubjectResponseDto>.Success(response, "Lesson Added Successfully");
+            var response = createdLessons
+                .Select(l => new AddLessonToSubjectResponseDto(
+                    l.Id,
+                    l.Title,
+                    l.OrderIndex,
+                    l.LessonStatusEnum,
+                    l.FileUrl))
+                .ToList();
+
+            var message = response.Count == 1
+                ? "Lesson Added Successfully"
+                : $"{response.Count} Lessons Added Successfully";
+
+            return Result<List<AddLessonToSubjectResponseDto>>.Success(response, message);
         }
         catch
         {
-            if (fileUrl is not null)
-                fileStorageService.DeleteFile(fileUrl);
-            return Result<AddLessonToSubjectResponseDto>.Failure("There Is Issue While Adding The Lesson");
+            foreach (var url in savedFileUrls)
+            {
+                fileStorageService.DeleteFile(url);
+            }
+
+            return Result<List<AddLessonToSubjectResponseDto>>.Failure("There Is Issue While Adding The Lessons");
         }
     }
 }

@@ -1,6 +1,8 @@
 import { apiClient } from '@/shared/lib/api-client';
 import type {
+  AddLessonsPayload,
   CreateSubjectPayload,
+  Lesson,
   Subject,
   SubjectDetails,
   SubjectsFilters,
@@ -36,6 +38,15 @@ function buildSubjectFormData(payload: CreateSubjectPayload): FormData {
   return formData;
 }
 
+function buildLessonsFormData(payload: AddLessonsPayload): FormData {
+  const formData = new FormData();
+  formData.append('subjectId', payload.subjectId);
+  payload.files.forEach((file) => {
+    formData.append('files', file);
+  });
+  return formData;
+}
+
 export const subjectApi = {
   getAll: (filters?: SubjectsFilters) =>
     apiClient.get<Subject[]>(`/subjects${buildSubjectsQuery(filters)}`),
@@ -59,6 +70,9 @@ export const subjectApi = {
     });
   },
 
+  addLessons: (payload: AddLessonsPayload) =>
+    apiClient.post<Lesson[]>('/lessons', buildLessonsFormData(payload)),
 
-
+  deleteLesson: (lessonId: string) =>
+    apiClient.delete<null>(`/lessons/${lessonId}`),
 };

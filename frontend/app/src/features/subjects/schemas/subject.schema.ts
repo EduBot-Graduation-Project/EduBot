@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { GRADE_LEVELS } from '@/features/classrooms/types/classroom.types';
+import { GRADE_LEVELS } from '@/shared/utils/grade';
 import { TERM_VALUES } from '../types/subject.types';
 
 export const MAX_TOTAL_UPLOAD_BYTES = 500 * 1024 * 1024; // 500 MB

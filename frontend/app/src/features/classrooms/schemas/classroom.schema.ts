@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GRADE_LEVELS } from '../types/classroom.types';
+import { GRADE_LEVELS } from '@/shared/utils/grade';
 
 export const classroomSchema = z.object({
   gradeLevelEnum: z.enum(GRADE_LEVELS, {

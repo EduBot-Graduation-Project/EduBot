@@ -51,3 +51,47 @@ export function useCreateSubject() {
     },
   });
 }
+
+export function useAddLessons(subjectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (files: File[]) => subjectApi.addLessons({ subjectId, files }),
+    onSuccess: (createdLessons) => {
+      queryClient.invalidateQueries({
+        queryKey: [...SUBJECTS_QUERY_KEY, 'detail', subjectId],
+      });
+      toast.success(
+        createdLessons.length === 1
+          ? `Lesson "${createdLessons[0].title}" added successfully.`
+          : `${createdLessons.length} lessons added successfully.`,
+      );
+    },
+    onError: (error: unknown) => {
+      const message =
+        error instanceof ApiError ? error.message : 'Failed to add lessons.';
+      toast.error(message);
+    },
+  });
+}
+
+export function useDeleteLesson(subjectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (lessonId: string) => subjectApi.deleteLesson(lessonId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [...SUBJECTS_QUERY_KEY, 'detail', subjectId],
+      });
+      toast.success('Lesson deleted successfully.');
+    },
+    onError: (error: unknown) => {
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'Failed to delete lesson.';
+      toast.error(message);
+    },
+  });
+}

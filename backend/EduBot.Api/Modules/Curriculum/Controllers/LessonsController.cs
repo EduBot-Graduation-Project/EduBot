@@ -23,7 +23,7 @@ public class LessonsController(ISender sender) : BaseApiController
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResponse<AddLessonToSubjectResponseDto>>> AddLessonAsync(
+    public async Task<ActionResult<ApiResponse<List<AddLessonToSubjectResponseDto>>>> AddLessonAsync(
         [FromForm] AddLessonToSubjectCommand command,
         CancellationToken cancellationToken
     )

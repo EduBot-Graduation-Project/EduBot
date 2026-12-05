@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { FileUp, Trash2 } from 'lucide-react';
 
 import { formatGradeLabel } from '@/shared/utils/grade';
-import { GRADE_LEVELS } from '@/features/classrooms/types/classroom.types';
+import { GRADE_LEVELS } from '@/shared/utils/grade';
 import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,

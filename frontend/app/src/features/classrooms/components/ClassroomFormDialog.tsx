@@ -28,7 +28,8 @@ import {
   classroomSchema,
   type ClassroomFormValues,
 } from '../schemas/classroom.schema';
-import { GRADE_LEVELS, type Classroom } from '../types/classroom.types';
+import {type Classroom } from '../types/classroom.types';
+import { GRADE_LEVELS } from '@/shared/utils/grade';
 
 interface ClassroomFormDialogProps {
   open: boolean;
