@@ -1,12 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { BookOpen, Plus, Search } from 'lucide-react';
 
-import { formatGradeLabel } from '@/features/classrooms/components/ClassroomFormDialog';
-import {
-  GRADE_LEVELS,
-  type GradeLevel,
-} from '@/features/classrooms/types/classroom.types';
+import { EmptyState } from '@/shared/components/common/EmptyState';
+import { PageHeader } from '@/shared/components/common/PageHeader';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import {
@@ -19,6 +16,11 @@ import {
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useQueryFilters } from '@/shared/hooks/useQueryFilters';
+import {
+  GRADE_LEVELS,
+  formatGradeLabel,
+  type GradeLevel,
+} from '@/shared/utils/grade';
 import { CreateSubjectDialog } from '../components/CreateSubjectDialog';
 import { SubjectCard } from '../components/SubjectCard';
 import { TERM_LABELS } from '../components/subject.constants';
@@ -27,16 +29,21 @@ import { TERM_VALUES, type TermEnum } from '../types/subject.types';
 
 type TermFilter = TermEnum | 'ALL';
 type GradeFilter = GradeLevel | 'ALL';
-type SubjectFilterKey = 'term' | 'grade' | 'q';
+type ModalMode = 'create' | '';
+type SubjectFilterKey = 'term' | 'grade' | 'q' | 'modal';
 
 export function SubjectsPage() {
   const navigate = useNavigate();
-  const { getFilter, setFilter } = useQueryFilters<SubjectFilterKey>();
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const { getFilter, setFilter, resetFilters } =
+    useQueryFilters<SubjectFilterKey>();
 
   const selectedTerm = getFilter<TermFilter>('term', 'ALL');
   const selectedGrade = getFilter<GradeFilter>('grade', 'ALL');
   const searchQuery = getFilter('q', '');
+  const modalMode = getFilter<ModalMode>('modal', '');
+
+  const isCreateOpen = modalMode === 'create';
+  const closeModal = () => resetFilters(['modal']);
 
   const { data: subjects = [], isLoading } = useSubjects({
     termEnum: selectedTerm === 'ALL' ? undefined : selectedTerm,
@@ -61,22 +68,16 @@ export function SubjectsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Subjects & Curriculum
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage academic subjects, organize terms, and inspect uploaded PDF
-            lessons.
-          </p>
-        </div>
-
-        <Button onClick={() => setIsCreateOpen(true)}>
-          <Plus className="mr-2 size-4" />
-          Add Subject
-        </Button>
-      </div>
+      <PageHeader
+        title="Subjects & Curriculum"
+        description="Manage academic subjects, organize terms, and inspect uploaded PDF lessons."
+        action={
+          <Button onClick={() => setFilter('modal', 'create')}>
+            <Plus className="mr-2 size-4" />
+            Add Subject
+          </Button>
+        }
+      />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <Tabs
@@ -134,25 +135,27 @@ export function SubjectsPage() {
           ))}
         </div>
       ) : filteredSubjects.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <BookOpen className="size-10 text-muted-foreground" />
-          <h3 className="mt-3 text-base font-semibold text-foreground">
-            {hasActiveFilters
+        <EmptyState
+          icon={BookOpen}
+          title={
+            hasActiveFilters
               ? 'No matching subjects found'
-              : 'No subjects created yet'}
-          </h3>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {hasActiveFilters
+              : 'No subjects created yet'
+          }
+          description={
+            hasActiveFilters
               ? 'Try adjusting your search query, grade level, or term filter.'
-              : 'Get started by adding your first subject and uploading its PDF lessons.'}
-          </p>
-          {!hasActiveFilters && (
-            <Button className="mt-4" onClick={() => setIsCreateOpen(true)}>
-              <Plus className="mr-2 size-4" />
-              Add First Subject
-            </Button>
-          )}
-        </div>
+              : 'Get started by adding your first subject and uploading its PDF lessons.'
+          }
+          action={
+            !hasActiveFilters ? (
+              <Button onClick={() => setFilter('modal', 'create')}>
+                <Plus className="mr-2 size-4" />
+                Add First Subject
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredSubjects.map((subject) => (
@@ -167,7 +170,9 @@ export function SubjectsPage() {
 
       <CreateSubjectDialog
         open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
       />
     </div>
   );

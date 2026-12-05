@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-
+import { formatGradeLabel } from '@/shared/utils/grade';
 import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,
@@ -34,10 +34,6 @@ interface ClassroomFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   classroom?: Classroom | null;
-}
-
-export function formatGradeLabel(grade: string) {
-  return grade.replace('Grade', 'Grade ');
 }
 
 export function ClassroomFormDialog({

@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen } from 'lucide-react';
 
-import { formatGradeLabel } from '@/features/classrooms/components/ClassroomFormDialog';
+import { formatGradeLabel } from '@/shared/utils/grade';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import {

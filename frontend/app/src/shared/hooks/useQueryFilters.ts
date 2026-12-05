@@ -29,6 +29,26 @@ export function useQueryFilters<TKey extends string = string>() {
     [setSearchParams],
   );
 
+  const setFilters = useCallback(
+    (updates: Partial<Record<TKey, string | null | undefined>>) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          Object.entries(updates).forEach(([key, value]) => {
+            if (!value || value === 'ALL') {
+              next.delete(key);
+            } else {
+              next.set(key, value as string);
+            }
+          });
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
   const resetFilters = useCallback(
     (keys?: TKey[]) => {
       setSearchParams(
@@ -44,5 +64,5 @@ export function useQueryFilters<TKey extends string = string>() {
     [setSearchParams],
   );
 
-  return { getFilter, setFilter, resetFilters };
+  return { getFilter, setFilter, setFilters, resetFilters };
 }

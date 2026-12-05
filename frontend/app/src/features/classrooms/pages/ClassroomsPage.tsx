@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
+import { PageHeader } from '@/shared/components/common/PageHeader';
 import { Button } from '@/shared/components/ui/button';
 import {
   Card,
@@ -18,52 +18,54 @@ import {
 } from '@/shared/components/ui/select';
 import { useQueryFilters } from '@/shared/hooks/useQueryFilters';
 import {
-  ClassroomFormDialog,
+  GRADE_LEVELS,
   formatGradeLabel,
-} from '../components/ClassroomFormDialog';
+  type GradeLevel,
+} from '@/shared/utils/grade';
+import { ClassroomFormDialog } from '../components/ClassroomFormDialog';
 import { ClassroomsTable } from '../components/ClassroomsTable';
 import { DeleteClassroomDialog } from '../components/DeleteClassroomDialog';
 import { useClassrooms } from '../hooks/useClassroom';
-import {
-  GRADE_LEVELS,
-  type Classroom,
-  type GradeLevel,
-} from '../types/classroom.types';
 
 type GradeFilter = GradeLevel | 'ALL';
-type ClassroomFilterKey = 'grade';
+type ModalMode = 'create' | 'edit' | 'delete' | '';
+type ClassroomFilterKey = 'grade' | 'modal' | 'id';
 
 export default function ClassroomsPage() {
-  const { getFilter, setFilter } = useQueryFilters<ClassroomFilterKey>();
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editingClassroom, setEditingClassroom] = useState<Classroom | null>(
-    null,
-  );
-  const [deletingClassroom, setDeletingClassroom] = useState<Classroom | null>(
-    null,
-  );
+  const { getFilter, setFilter, setFilters, resetFilters } =
+    useQueryFilters<ClassroomFilterKey>();
 
   const gradeFilter = getFilter<GradeFilter>('grade', 'ALL');
+  const modalMode = getFilter<ModalMode>('modal', '');
+  const targetId = getFilter('id', '');
+
   const selectedGrade = gradeFilter === 'ALL' ? undefined : gradeFilter;
   const { data: classrooms = [], isLoading } = useClassrooms(selectedGrade);
 
+  const isCreateOpen = modalMode === 'create';
+  const editingClassroom =
+    modalMode === 'edit' && targetId
+      ? (classrooms.find((c) => c.id === targetId) ?? null)
+      : null;
+  const deletingClassroom =
+    modalMode === 'delete' && targetId
+      ? (classrooms.find((c) => c.id === targetId) ?? null)
+      : null;
+
+  const closeModal = () => resetFilters(['modal', 'id']);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Classrooms
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage school classrooms and organize them by grade level.
-          </p>
-        </div>
-
-        <Button onClick={() => setIsCreateOpen(true)}>
-          <Plus className="mr-2 size-4" />
-          Add Classroom
-        </Button>
-      </div>
+      <PageHeader
+        title="Classrooms"
+        description="Manage school classrooms and organize them by grade level."
+        action={
+          <Button onClick={() => setFilters({ modal: 'create', id: null })}>
+            <Plus className="mr-2 size-4" />
+            Add Classroom
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -104,32 +106,35 @@ export default function ClassroomsPage() {
           <ClassroomsTable
             classrooms={classrooms}
             isLoading={isLoading}
-            onEdit={(classroom) => setEditingClassroom(classroom)}
-            onDelete={(classroom) => setDeletingClassroom(classroom)}
+            onEdit={(classroom) =>
+              setFilters({ modal: 'edit', id: classroom.id })
+            }
+            onDelete={(classroom) =>
+              setFilters({ modal: 'delete', id: classroom.id })
+            }
           />
         </CardContent>
       </Card>
 
-      {/* Create Dialog */}
       <ClassroomFormDialog
         open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
       />
 
-      {/* Edit Dialog */}
       <ClassroomFormDialog
         open={Boolean(editingClassroom)}
         onOpenChange={(open) => {
-          if (!open) setEditingClassroom(null);
+          if (!open) closeModal();
         }}
         classroom={editingClassroom}
       />
 
-      {/* Delete Confirmation Dialog */}
       <DeleteClassroomDialog
         classroom={deletingClassroom}
         onOpenChange={(open) => {
-          if (!open) setDeletingClassroom(null);
+          if (!open) closeModal();
         }}
       />
     </div>
