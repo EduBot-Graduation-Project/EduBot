@@ -1,0 +1,726 @@
+## EduBot - API Contracts
+
+الملف ده هو المرجع الموحد بين تيم الـ Frontend والـ Backend والـ AI.
+هتلاقي هنا الـ APIs الموجودة حاليًا، شكل الداتا اللي بتتبعت وبتترجع، والـ Enums المستخدمة فيها.
+
+---
+
+## قواعد عامة
+
+### شكل رد السيرفر
+
+كل APIs الـ .NET بترجع نفس الشكل:
+
+```json
+{
+  "isSuccess": true,
+  "message": "Operation completed successfully.",
+  "data": {},
+  "errors": null
+}
+```
+
+- `isSuccess`: هل العملية نجحت؟
+- `message`: رسالة توضح نتيجة العملية.
+- `data`: الداتا المطلوبة، أو `null` لو مفيش داتا.
+- `errors`: تفاصيل الأخطاء، وبتكون `null` لو العملية نجحت.
+
+### Authentication
+
+أي Endpoint مكتوب عنده `Required (...)` لازم تبعت معاه الـ Token في الـ Headers:
+
+```http
+Authorization: Bearer <your_token>
+```
+
+### Enums
+
+الـ Enums بتتبعت وبتترجع كـ Strings، مش أرقام.
+لازم تستخدم نفس الاسم المكتوب بالظبط، زي `Grade12` أو `FirstTerm`.
+
+---
+
+## 1. .NET Backend
+
+### Authentication
+
+#### Login
+
+تسجيل الدخول والحصول على JWT Token.
+
+- **Endpoint:** `POST /api/auth/login`
+- **Used By:** Admin / Teacher / Student Frontend
+- **Authentication:** Not Required
+**Request:**
+
+```json
+{
+  "email": "admin@edubot.com",
+  "password": "password"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Signed in successfully.",
+  "data": {
+    "token": "jwt-token"
+  },
+  "errors": null
+}
+```
+
+---
+
+### Classrooms
+
+إدارة الفصول الدراسية.
+
+#### GradeLevelEnum
+
+المرحلة الدراسية للفصل.
+
+```text
+Grade1
+Grade2
+Grade3
+Grade4
+Grade5
+Grade6
+Grade7
+Grade8
+Grade9
+Grade10
+Grade11
+Grade12
+```
+
+#### Create Classroom
+
+إضافة فصل جديد. مينفعش يتكرر نفس اسم الفصل في نفس المرحلة الدراسية.
+
+- **Endpoint:** `POST /api/classrooms`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Request:**
+
+```json
+{
+  "gradeLevelEnum": "Grade12",
+  "name": "A/1"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Classroom Created Successfully.",
+  "data": {
+    "id": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "gradeLevelEnum": "Grade12",
+    "name": "A/1"
+  },
+  "errors": null
+}
+```
+
+#### Get Classrooms
+
+جلب كل الفصول، وممكن تختار مرحلة معينة باستخدام `gradeLevelEnum`.
+النتائج بترجع مترتبة بالمرحلة الدراسية ثم اسم الفصل.
+
+- **Endpoint:** `GET /api/classrooms`
+- **Optional Query:** `?gradeLevelEnum=Grade12`
+- **Used By:** Admin / Operator Dashboard
+- **Authentication:** Required (Admin or Operator Role)
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Classrooms Retrieved Successfully",
+  "data": [
+    {
+      "id": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+      "gradeLevelEnum": "Grade12",
+      "name": "A/1"
+    }
+  ],
+  "errors": null
+}
+```
+
+#### Update Classroom
+
+تعديل اسم الفصل أو المرحلة الدراسية باستخدام الـ `id`.
+
+- **Endpoint:** `PUT /api/classrooms/{id}`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Request:**
+
+```json
+{
+  "gradeLevelEnum": "Grade12",
+  "name": "A/1"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Classroom Updated Successfully",
+  "data": {
+    "id": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "gradeLevelEnum": "Grade12",
+    "name": "A/1"
+  },
+  "errors": null
+}
+```
+
+#### Delete Classroom
+
+حذف فصل باستخدام الـ `id`. الحذف بيرفض لو فيه طلبة مرتبطين بالفصل.
+
+- **Endpoint:** `DELETE /api/classrooms/{id}`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Classroom Removed Successfully",
+  "data": null,
+  "errors": null
+}
+```
+
+---
+
+### Students
+
+إدارة الطلبة من الـ Admin Dashboard.
+
+#### GradeLevelEnum
+
+الفلتر ده بيستخدم نفس `GradeLevelEnum` الخاص بالمراحل الدراسية:
+
+```text
+Grade1, Grade2, Grade3, Grade4, Grade5, Grade6,
+Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
+```
+
+#### Create Student
+
+إضافة طالب وربطه بفصل موجود عن طريق `classroomId`.
+النظام بيولد كود الطالب تلقائيًا بالشكل `STU-YY-XXXX`.
+
+- **Endpoint:** `POST /api/students`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Request:**
+
+```json
+{
+  "name": "Ahmed Mohamed",
+  "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Student Added Successfully",
+  "data": {
+    "id": "01a21912-8b44-7123-9f10-123456789abc",
+    "name": "Ahmed Mohamed",
+    "studentCode": "STU-26-0482"
+  },
+  "errors": null
+}
+```
+
+#### Get Students
+
+جلب كل الطلبة مع `classroomName` الخاص بكل طالب.
+ممكن نفلتر حسب المرحلة الدراسية باستخدام `gradeLevelEnum`.
+
+- **Endpoint:** `GET /api/students`
+- **Optional Query:** `?gradeLevelEnum=Grade12`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Students Retrieved Successfully",
+  "data": [
+    {
+      "id": "01a21912-8b44-7123-9f10-123456789abc",
+      "name": "Ahmed Mohamed",
+      "studentCode": "STU-26-0482",
+      "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+      "classroomName": "A/1"
+    }
+  ],
+  "errors": null
+}
+```
+
+#### Get Student
+
+جلب بيانات طالب واحد مع اسم الفصل الخاص بيه.
+
+- **Endpoint:** `GET /api/students/{id}`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Student Retrieved Successfully",
+  "data": {
+    "id": "01a21912-8b44-7123-9f10-123456789abc",
+    "name": "Ahmed Mohamed",
+    "studentCode": "STU-26-0482",
+    "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "classroomName": "A/1"
+  },
+  "errors": null
+}
+```
+
+#### Update Student
+
+تعديل اسم الطالب أو نقله لفصل تاني.
+
+- **Endpoint:** `PUT /api/students/{id}`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Request:**
+
+```json
+{
+  "name": "Ahmed Mohamed Hassan",
+  "classroomId": "01a2190f-5fab-70bb-a480-0483c9b3d2ed"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Student Data Updated Successfully",
+  "data": {
+    "id": "01a21912-8b44-7123-9f10-123456789abc",
+    "name": "Ahmed Mohamed Hassan",
+    "studentCode": "STU-26-0482",
+    "classroomId": "01a2190f-5fab-70bb-a480-0483c9b3d2ed",
+    "classroomName": "A/2"
+  },
+  "errors": null
+}
+```
+
+#### Delete Student
+
+حذف طالب باستخدام الـ `id`.
+
+- **Endpoint:** `DELETE /api/students/{id}`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Student Removed Successfully",
+  "data": null,
+  "errors": null
+}
+```
+
+---
+
+### Curriculum
+
+الموديول ده مسؤول عن المواد والدروس.
+
+#### Subjects
+
+إدارة المواد الدراسية.
+
+##### GradeLevelEnum
+
+المرحلة الدراسية للمادة:
+
+```text
+Grade1, Grade2, Grade3, Grade4, Grade5, Grade6,
+Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
+```
+
+##### TermEnum
+
+الترم الدراسي للمادة:
+
+```text
+FirstTerm
+SecondTerm
+```
+
+##### Create Subject
+
+إنشاء مادة جديدة من غير دروس.
+
+- **Endpoint:** `POST /api/subjects`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+**Request:**
+
+```json
+{
+  "name": "History",
+  "description": "World History and Historical Events",
+  "gradeLevelEnum": "Grade12",
+  "termEnum": "FirstTerm"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Subject Created Successfully",
+  "data": {
+    "id": "01a21920-2225-7c77-b2ea-5aeae7fe14ed",
+    "name": "History",
+    "description": "World History and Historical Events",
+    "gradeLevelEnum": "Grade12",
+    "termEnum": "FirstTerm"
+  },
+  "errors": null
+}
+```
+
+##### Create Subject With Lessons
+
+إنشاء مادة جديدة ورفع ملفات الدروس PDF في نفس الطلب.
+ترتيب الدروس بيتحدد حسب ترتيب الملفات، وعنوان كل درس بيتاخد من اسم الملف.
+
+- **Endpoint:** `POST /api/subjects/with-lessons`
+
+- **Used By:** Admin Dashboard
+
+- **Authentication:** Required (Admin Role)
+
+- **Content-Type:** `multipart/form-data`
+الطلب هنا `FormData` مش JSON، عشان بنبعت ملفات.
+
+| Field            | Type     | Required | Description                              |
+| ---------------- | -------- | -------- | ---------------------------------------- |
+| `name`           | Text     | Yes      | اسم المادة                               |
+| `description`    | Text     | No       | وصف المادة. لو مفيش وصف، متبعتش الحقل    |
+| `gradeLevelEnum` | Enum     | Yes      | مثال: `Grade12`                          |
+| `termEnum`       | Enum     | Yes      | مثال: `FirstTerm`                        |
+| `files`          | PDF File | Yes      | ملفات الدروس. استخدم نفس الـ key لكل ملف |
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Subject With All Lessons Created Successfully",
+  "data": {
+    "id": "01a232d6-c778-7ad3-b257-bb08a5c8b123",
+    "name": "Report Writing",
+    "description": null,
+    "gradeLevelEnum": "Grade12",
+    "termEnum": "FirstTerm"
+  },
+  "errors": null
+}
+```
+
+##### Get Subjects
+
+جلب المواد لعرضها في صفحة المواد الرئيسية، من غير تفاصيل الدروس.
+ممكن نفلتر حسب المرحلة أو الترم أو الاتنين مع بعض.
+
+- **Endpoint:** `GET /api/subjects`
+
+- **Optional Query:** `gradeLevelEnum`, `termEnum`
+
+- **Example:** `GET /api/subjects?gradeLevelEnum=Grade12&termEnum=FirstTerm`
+
+- **Used By:** Admin / Operator Dashboard
+
+- **Authentication:** Required (Admin or Operator Role)
+النتائج بترجع مترتبة حسب المرحلة، ثم الترم، ثم اسم المادة.
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Subjects Retrieved Successfully",
+  "data": [
+    {
+      "id": "01a232d6-c778-7ad3-b257-bb08a5c8b123",
+      "name": "Report Writing",
+      "description": null,
+      "gradeLevelEnum": "Grade12",
+      "termEnum": "FirstTerm"
+    }
+  ],
+  "errors": null
+}
+```
+
+##### Get Subject
+
+جلب بيانات مادة واحدة ومعاها الدروس الخاصة بيها، مترتبة حسب `orderIndex`.
+
+- **Endpoint:** `GET /api/subjects/{id}`
+
+- **Used By:** Admin / Operator Dashboard
+
+- **Authentication:** Required (Admin or Operator Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Subject Retrieved Successfully",
+  "data": {
+    "id": "01a232d6-c778-7ad3-b257-bb08a5c8b123",
+    "name": "Report Writing",
+    "description": null,
+    "gradeLevelEnum": "Grade12",
+    "termEnum": "FirstTerm",
+    "lessons": [
+      {
+        "id": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+        "title": "LEC.#1",
+        "orderIndex": 1,
+        "lessonStatusEnum": "Uploaded",
+        "fileUrl": "lessons/01a232d6-c78b-721f-8a53-3196a0b151b3.pdf"
+      }
+    ]
+  },
+  "errors": null
+}
+```
+
+#### Lessons
+
+الدروس بتكون تابعة لمادة، وكل درس مرتبط بملف PDF.
+
+##### LessonStatusEnum
+
+حالة معالجة ملف الدرس:
+
+| Value        | Meaning                          |
+| ------------ | -------------------------------- |
+| `Uploaded`   | الملف اترفع ولسه متعالجش بالـ AI |
+| `Processing` | الملف بيتعالج حاليًا              |
+| `Ready`      | الدرس جاهز                       |
+| `Failed`     | حصلت مشكلة أثناء معالجة الملف    |
+
+##### ChunkTypeEnum
+
+نوع التشانك داخل الصفحة:
+
+```text
+Text
+Equation
+Diagram
+Image
+```
+
+##### EmotionTypeEnum
+
+تعبير الروبوت المصاحب للتشانك:
+
+```text
+Neutral
+Curiosity
+Surprise
+Encouragement
+```
+
+##### Process Lesson Result
+
+استقبال نتيجة معالجة الدرس من الـ AI وحفظ الصفحات والتشانكات في الداتابيز، وتحديث حالة الدرس والحصص المستنياه لـ `Ready` (أو مسح الحصص وتحويل الدرس لـ `Failed` لو المعالجة فشلت).
+
+- **Endpoint:** `POST /api/lessons/{id}/process-result`
+
+- **Used By:** Python AI Service (Webhook)
+
+- **Authentication:** Not Required
+
+**Request (في حالة النجاح):**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lesson processed successfully.",
+  "data": {
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Introduction",
+        "chunks": [
+          {
+            "orderIndex": 1,
+            "speechText": "أهلاً بكم في درس اليوم",
+            "boardText": "Chapter 1: Intro",
+            "chunkTypeEnum": "Text",
+            "emotionTypeEnum": "Encouragement",
+            "audioUrl": "speech/test-1.mp3",
+            "imageUrl": null
+          }
+        ]
+      }
+    ]
+  },
+  "errors": null
+}
+```
+
+**Request (في حالة الفشل):**
+
+```json
+{
+  "isSuccess": false,
+  "message": "Failed to process PDF file.",
+  "data": null,
+  "errors": null
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lesson Processed Successfully",
+  "data": null,
+  "errors": null
+}
+```
+
+---
+
+### Sessions
+
+إدارة الحصص الدراسية داخل الفصول.
+
+#### SessionStateEnum
+
+حالة الحصة الدراسية:
+
+| Value        | Meaning                                        |
+| ------------ | ---------------------------------------------- |
+| `Preparing`  | الدرس لسه بيتعالج بالـ AI والحصة مستنياه يجهز  |
+| `Ready`      | الدرس جاهز والحصة مستنية الأوبريتور يبدأ الشرح |
+| `Explaining` | الروبوت بيشرح الدرس حاليًا                      |
+| `Paused`     | الشرح متوقف مؤقتًا                              |
+| `Completed`  | الحصة انتهت                                    |
+
+#### Create Session
+
+إنشاء حصة جديدة لفصل معين ودرس معين. بيرفض الإنشاء لو مرحلة الدرس مختلفة عن مرحلة الفصل، أو لو فيه حصة تانية لسه مخلصتش في نفس الفصل.
+لو الدرس حالته `Ready` الحصة بتتعمل `Ready` علطول، ولو `Uploaded` الدرس بيتحول `Processing` والحصة بتتعمل `Preparing`.
+
+- **Endpoint:** `POST /api/sessions`
+- **Used By:** Operator Dashboard
+- **Authentication:** Required (Operator Role)
+**Request:**
+
+```json
+{
+  "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+  "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba"
+}
+```
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Session Created Successfully",
+  "data": {
+    "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+    "sessionStateEnum": "Preparing"
+  },
+  "errors": null
+}
+```
+
+#### Get Active Sessions
+
+جلب كل الحصص المفتوحة حاليا في الفصول واللي حالتها لسه مش `Completed`، عشان صفحة الأوبريتور تكمل من مكان ما وقفت لو حصل Refresh.
+
+- **Endpoint:** `GET /api/sessions/active`
+- **Used By:** Operator Dashboard
+- **Authentication:** Required (Operator Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Operation completed successfully.",
+  "data": [
+    {
+      "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+      "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+      "classroomName": "A/1",
+      "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+      "lessonTitle": "LEC.#1",
+      "sessionStateEnum": "Preparing",
+      "currentChunkOrder": 0
+    }
+  ],
+  "errors": null
+}
+```
+
+---
+
+## 2. Python AI Service
+
+هنا هنوثق APIs الخاصة بالتواصل بين .NET و FastAPI لمعالجة ملفات PDF وإرجاع محتوى الدروس والـ Chunks.
+تفاصيل الـ Request والـ Response هتتضاف لما نتفق عليها مع فريق الـ AI.
+
+---
+
+## 3. Real-time Communication
+
+هنا هنوثق أحداث SignalR / WebSocket بين الـ Backend والروبوت والسبورة الذكية.
+تفاصيل الـ Events والـ Payload هتتضاف لما نبدأ تنفيذ الـ Sessions والـ Real-time Communication.
+
+---
+
+### ملاحظات
+
+- أي API جديدة لازم تتضاف تحت الموديول المسؤول عنها.
+- أي Enum يظهر في Request أو Response لازم يتوثق تحت الموديول اللي بيستخدمه.
+- مش بنوثق Enum لمجرد إنه موجود في الكود؛ بنوثقه هنا لما يكون جزء من عقد التواصل بين أجزاء المشروع.

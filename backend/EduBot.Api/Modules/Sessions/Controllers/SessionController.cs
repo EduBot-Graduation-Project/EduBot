@@ -19,4 +19,12 @@ public class SessionController(ISender sender) : BaseApiController
 
         return HandleResult(result);
     }
+
+    [HttpGet("active")]
+    public async Task<ActionResult<ApiResponse<List<ActiveSessionDto>>>> GetActiveSession(
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetActiveSessionsQuery(), cancellationToken);
+        return HandleResult(result);
+    }
 }
