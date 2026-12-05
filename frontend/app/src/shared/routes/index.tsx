@@ -8,7 +8,7 @@ import {
   operatorNavigationItems,
   studentNavigationItems,
 } from '@/shared/config/navigation';
-import DashboardLayout from '@/shared/layouts/DashboardLayout';
+import DashboardLayout from '@/shared/layouts/AdminLayout';
 import NotFoundPage from '@/shared/pages/NotFoundPage';
 import { getCurrentUser, getDefaultRouteByRole } from '@/shared/lib/auth';
 import { GuestGuard } from '@/shared/routes/GuestGuard';

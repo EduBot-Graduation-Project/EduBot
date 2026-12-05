@@ -3,7 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileUp, Trash2 } from 'lucide-react';
 
-import { formatGradeLabel } from '@/features/classrooms/components/ClassroomFormDialog';
+import { formatGradeLabel } from '@/shared/utils/grade';
 import { GRADE_LEVELS } from '@/features/classrooms/types/classroom.types';
 import { Button } from '@/shared/components/ui/button';
 import {

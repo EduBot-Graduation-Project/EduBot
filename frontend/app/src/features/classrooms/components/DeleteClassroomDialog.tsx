@@ -10,7 +10,7 @@ import {
 } from '@/shared/components/ui/alert-dialog';
 import { useDeleteClassroom } from '../hooks/useClassroom';
 import type { Classroom } from '../types/classroom.types';
-import { formatGradeLabel } from './ClassroomFormDialog';
+import { formatGradeLabel } from '@/shared/utils/grade';
 
 interface DeleteClassroomDialogProps {
   classroom: Classroom | null;
