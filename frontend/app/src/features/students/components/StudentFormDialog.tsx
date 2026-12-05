@@ -2,7 +2,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { formatGradeLabel } from '@/features/classrooms/components/ClassroomFormDialog';
+import { formatGradeLabel } from '@/shared/utils/grade';
 import { useClassrooms } from '@/features/classrooms/hooks/useClassroom';
 import { Button } from '@/shared/components/ui/button';
 import {

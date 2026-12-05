@@ -1,11 +1,6 @@
-import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 
-import { formatGradeLabel } from '@/features/classrooms/components/ClassroomFormDialog';
-import {
-  GRADE_LEVELS,
-  type GradeLevel,
-} from '@/features/classrooms/types/classroom.types';
+import { PageHeader } from '@/shared/components/common/PageHeader';
 import { Button } from '@/shared/components/ui/button';
 import {
   Card,
@@ -22,20 +17,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
+import { useQueryFilters } from '@/shared/hooks/useQueryFilters';
+import {
+  GRADE_LEVELS,
+  formatGradeLabel,
+  type GradeLevel,
+} from '@/shared/utils/grade';
 import { DeleteStudentDialog } from '../components/DeleteStudentDialog';
 import { StudentFormDialog } from '../components/StudentFormDialog';
 import { StudentsTable } from '../components/StudentsTable';
 import { useStudents } from '../hooks/useStudent';
-import type { Student } from '../types/student.types';
 
 type GradeFilter = GradeLevel | 'ALL';
+type ModalMode = 'create' | 'edit' | 'delete' | '';
+type StudentFilterKey = 'grade' | 'q' | 'modal' | 'id';
 
 export default function StudentsPage() {
-  const [gradeFilter, setGradeFilter] = useState<GradeFilter>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
-  const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
+  const { getFilter, setFilter, setFilters, resetFilters } =
+    useQueryFilters<StudentFilterKey>();
+
+  const gradeFilter = getFilter<GradeFilter>('grade', 'ALL');
+  const searchQuery = getFilter('q', '');
+  const modalMode = getFilter<ModalMode>('modal', '');
+  const targetId = getFilter('id', '');
 
   const selectedGrade = gradeFilter === 'ALL' ? undefined : gradeFilter;
   const { data: students = [], isLoading } = useStudents(selectedGrade);
@@ -51,23 +55,30 @@ export default function StudentsPage() {
     );
   });
 
+  const isCreateOpen = modalMode === 'create';
+  const editingStudent =
+    modalMode === 'edit' && targetId
+      ? (students.find((s) => s.id === targetId) ?? null)
+      : null;
+  const deletingStudent =
+    modalMode === 'delete' && targetId
+      ? (students.find((s) => s.id === targetId) ?? null)
+      : null;
+
+  const closeModal = () => resetFilters(['modal', 'id']);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Students
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage enrolled students, generated student codes, and classroom assignments.
-          </p>
-        </div>
-
-        <Button onClick={() => setIsCreateOpen(true)}>
-          <Plus className="mr-2 size-4" />
-          Add Student
-        </Button>
-      </div>
+      <PageHeader
+        title="Students"
+        description="Manage enrolled students, generated student codes, and classroom assignments."
+        action={
+          <Button onClick={() => setFilters({ modal: 'create', id: null })}>
+            <Plus className="mr-2 size-4" />
+            Add Student
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -85,7 +96,7 @@ export default function StudentsPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => setFilter('q', e.target.value)}
                 placeholder="Search name, code, or class..."
                 className="pl-9"
               />
@@ -94,10 +105,14 @@ export default function StudentsPage() {
             <div className="w-full sm:w-48">
               <Select
                 value={gradeFilter}
-                onValueChange={(value) => setGradeFilter(value as GradeFilter)}
+                onValueChange={(value) => setFilter('grade', value)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Filter by grade" />
+                  <SelectValue placeholder="Filter by grade">
+                    {gradeFilter === 'ALL'
+                      ? 'All Grade Levels'
+                      : formatGradeLabel(gradeFilter)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Grade Levels</SelectItem>
@@ -116,32 +131,35 @@ export default function StudentsPage() {
           <StudentsTable
             students={filteredStudents}
             isLoading={isLoading}
-            onEdit={(student) => setEditingStudent(student)}
-            onDelete={(student) => setDeletingStudent(student)}
+            onEdit={(student) =>
+              setFilters({ modal: 'edit', id: student.id })
+            }
+            onDelete={(student) =>
+              setFilters({ modal: 'delete', id: student.id })
+            }
           />
         </CardContent>
       </Card>
 
-      {/* Create Dialog */}
       <StudentFormDialog
         open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
       />
 
-      {/* Edit Dialog */}
       <StudentFormDialog
         open={Boolean(editingStudent)}
         onOpenChange={(open) => {
-          if (!open) setEditingStudent(null);
+          if (!open) closeModal();
         }}
         student={editingStudent}
       />
 
-      {/* Delete Confirmation Dialog */}
       <DeleteStudentDialog
         student={deletingStudent}
         onOpenChange={(open) => {
-          if (!open) setDeletingStudent(null);
+          if (!open) closeModal();
         }}
       />
     </div>
