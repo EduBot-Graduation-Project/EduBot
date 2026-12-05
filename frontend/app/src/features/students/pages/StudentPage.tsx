@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
+import { useQueryFilters } from '@/shared/hooks/useQueryFilters';
 import { DeleteStudentDialog } from '../components/DeleteStudentDialog';
 import { StudentFormDialog } from '../components/StudentFormDialog';
 import { StudentsTable } from '../components/StudentsTable';
@@ -29,13 +30,16 @@ import { useStudents } from '../hooks/useStudent';
 import type { Student } from '../types/student.types';
 
 type GradeFilter = GradeLevel | 'ALL';
+type StudentFilterKey = 'grade' | 'q';
 
 export default function StudentsPage() {
-  const [gradeFilter, setGradeFilter] = useState<GradeFilter>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const { getFilter, setFilter } = useQueryFilters<StudentFilterKey>();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
+
+  const gradeFilter = getFilter<GradeFilter>('grade', 'ALL');
+  const searchQuery = getFilter('q', '');
 
   const selectedGrade = gradeFilter === 'ALL' ? undefined : gradeFilter;
   const { data: students = [], isLoading } = useStudents(selectedGrade);
@@ -85,7 +89,7 @@ export default function StudentsPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => setFilter('q', e.target.value)}
                 placeholder="Search name, code, or class..."
                 className="pl-9"
               />
@@ -94,10 +98,14 @@ export default function StudentsPage() {
             <div className="w-full sm:w-48">
               <Select
                 value={gradeFilter}
-                onValueChange={(value) => setGradeFilter(value as GradeFilter)}
+                onValueChange={(value) => setFilter('grade', value)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Filter by grade" />
+                  <SelectValue placeholder="Filter by grade">
+                    {gradeFilter === 'ALL'
+                      ? 'All Grade Levels'
+                      : formatGradeLabel(gradeFilter)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Grade Levels</SelectItem>

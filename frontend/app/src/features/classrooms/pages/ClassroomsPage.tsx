@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
+import { useQueryFilters } from '@/shared/hooks/useQueryFilters';
 import {
   ClassroomFormDialog,
   formatGradeLabel,
@@ -30,9 +31,10 @@ import {
 } from '../types/classroom.types';
 
 type GradeFilter = GradeLevel | 'ALL';
+type ClassroomFilterKey = 'grade';
 
 export default function ClassroomsPage() {
-  const [gradeFilter, setGradeFilter] = useState<GradeFilter>('ALL');
+  const { getFilter, setFilter } = useQueryFilters<ClassroomFilterKey>();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingClassroom, setEditingClassroom] = useState<Classroom | null>(
     null,
@@ -41,6 +43,7 @@ export default function ClassroomsPage() {
     null,
   );
 
+  const gradeFilter = getFilter<GradeFilter>('grade', 'ALL');
   const selectedGrade = gradeFilter === 'ALL' ? undefined : gradeFilter;
   const { data: classrooms = [], isLoading } = useClassrooms(selectedGrade);
 
@@ -76,10 +79,14 @@ export default function ClassroomsPage() {
           <div className="w-full sm:w-52">
             <Select
               value={gradeFilter}
-              onValueChange={(value) => setGradeFilter(value as GradeFilter)}
+              onValueChange={(value) => setFilter('grade', value)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Filter by grade" />
+                <SelectValue placeholder="Filter by grade">
+                  {gradeFilter === 'ALL'
+                    ? 'All Grade Levels'
+                    : formatGradeLabel(gradeFilter)}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Grade Levels</SelectItem>
