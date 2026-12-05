@@ -564,6 +564,55 @@ Surprise
 Encouragement
 ```
 
+##### Add Lesson
+إضافة درس جديد (ملف PDF) لمادة موجودة بالفعل.
+
+- **Endpoint:** `POST /api/lessons`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+- **Content-Type:** `multipart/form-data`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `subjectId` | Guid | Yes | الـ Id الخاص بالمادة |
+| `file` | PDF File | Yes | ملف الدرس بصيغة PDF |
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lesson Added Successfully",
+  "data": {
+    "id": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+    "title": "LEC.#2",
+    "orderIndex": 2,
+    "lessonStatusEnum": "Uploaded",
+    "fileUrl": "lessons/01a232d6-c78b-721f-8a53-3196a0b151b3.pdf"
+  },
+  "errors": null
+}
+```
+
+##### Delete Lesson
+
+حذف درس باستخدام الـ `id`. الحذف بيرفض لو الدرس بيتعالج حاليًا (`Processing`) أو مرتبط بحصة لسه مخلصتش.
+
+- **Endpoint:** `DELETE /api/lessons/{id}`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lesson Deleted Successfully",
+  "data": null,
+  "errors": null
+}
+```
+
 ##### Process Lesson Result
 
 استقبال نتيجة معالجة الدرس من الـ AI وحفظ الصفحات والتشانكات في الداتابيز، وتحديث حالة الدرس والحصص المستنياه لـ `Ready` (أو مسح الحصص وتحويل الدرس لـ `Failed` لو المعالجة فشلت).
