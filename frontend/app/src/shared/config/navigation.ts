@@ -5,6 +5,7 @@ export const adminNavigationItems: NavItem[] = [
   { title: 'Overview', url: '/admin/overview', icon: LayoutDashboard },
   { title: 'Classrooms', url: '/admin/classrooms', icon: School },
   { title: 'Students', url: '/admin/students', icon: GraduationCap },
+  { title: 'Subjects', url: '/admin/subjects', icon: BookOpen },
 ];
 
 export const operatorNavigationItems: NavItem[] = [
