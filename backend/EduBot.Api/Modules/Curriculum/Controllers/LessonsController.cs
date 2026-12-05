@@ -20,4 +20,26 @@ public class LessonsController(ISender sender) : BaseApiController
         var result = await sender.Send(new ProcessLessonResultCommand(id, request), cancellationToken);
         return HandleResult(result);
     }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<ApiResponse<AddLessonToSubjectResponseDto>>> AddLessonAsync(
+        [FromForm] AddLessonToSubjectCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<ApiResponse>> DeleteLessonAsync(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await sender.Send(new DeleteLessonFromSubjectCommand(id), cancellationToken);
+        return HandleResult(result);
+    }
 }
