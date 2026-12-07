@@ -23,11 +23,11 @@ export function SubjectCard({ subject, onSelect }: SubjectCardProps) {
   return (
     <Card
       onClick={() => onSelect(subject)}
-      className='group flex cursor-pointer flex-col justify-between transition-colors hover:border-primary/50 hover:bg-muted/20'
+      className='group flex cursor-pointer flex-col justify-between border-primary/30 border-l-4 transition-all duration-300 hover:border-primary hover:scale-102 hover:bg-muted/10'
     >
       <CardHeader className='space-y-3'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
-          <Badge className='border-primary/20 bg-primary/10 text-primary'>
+          <Badge className='border-primary/20 bg-primary/10 text-primary'> 
             {formatGradeLabel(subject.gradeLevelEnum)}
           </Badge>
           <Badge variant='secondary'>{TERM_LABELS[subject.termEnum]}</Badge>
