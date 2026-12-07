@@ -1,0 +1,77 @@
+import { BookOpen, Clock, Layers, Presentation, School } from 'lucide-react';
+
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import type { ActiveSession } from '../types/session.types';
+import { SESSION_STATE_META } from './session.constants';
+
+interface ActiveSessionCardProps {
+  session: ActiveSession;
+}
+
+export function ActiveSessionCard({ session }: ActiveSessionCardProps) {
+  const stateMeta = SESSION_STATE_META[session.sessionStateEnum];
+
+  return (
+    <div className="flex flex-col justify-between gap-5 rounded-xl bg-card p-5 ring-1 ring-border/60 transition-colors hover:ring-border">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <School className="size-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Classroom
+              </p>
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
+                {session.classroomName}
+              </h3>
+            </div>
+          </div>
+
+          <Badge variant={stateMeta.badgeVariant} className="gap-1.5">
+            <span className={`size-1.5 rounded-full ${stateMeta.dotClassName}`} />
+            {stateMeta.label}
+          </Badge>
+        </div>
+
+        <div className="space-y-2 rounded-lg bg-muted/40 p-3.5">
+          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <BookOpen className="size-4 shrink-0 text-primary" />
+            <span className="truncate">{session.lessonTitle}</span>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {stateMeta.description}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-border/50 pt-3.5">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Layers className="size-3.5" />
+          <span>
+            Chunk{' '}
+            <strong className="font-semibold text-foreground">
+              #{session.currentChunkOrder}
+            </strong>
+          </span>
+        </div>
+
+        <Button size="sm" variant="secondary" disabled className="gap-1.5">
+          {session.sessionStateEnum === 'Preparing' ? (
+            <>
+              <Clock className="size-3.5" />
+              Processing...
+            </>
+          ) : (
+            <>
+              <Presentation className="size-3.5" />
+              Robot Controls Pending
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}
