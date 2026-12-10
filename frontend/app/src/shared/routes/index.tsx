@@ -22,7 +22,7 @@ import OperatorLayout from '../layouts/OperatorLayout';
 function RootRedirect() {
   const user = getCurrentUser();
   if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={getDefaultRouteByRole("Admin")} replace />;
+  return <Navigate to={getDefaultRouteByRole(user.role)} replace />;
 }
 
 export const router = createBrowserRouter([

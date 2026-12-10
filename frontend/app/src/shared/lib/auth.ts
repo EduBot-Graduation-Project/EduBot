@@ -83,7 +83,7 @@ export function getCurrentUser(): CurrentUser | null {
 export function getDefaultRouteByRole(role: UserRole): string {
   const routes: Record<UserRole, string> = {
     Admin: '/admin/overview',
-    Operator: '/operator/dashboard',
+    Operator: '/operator/sessions',
     Student: '/student/dashboard',
   };
   return routes[role];
