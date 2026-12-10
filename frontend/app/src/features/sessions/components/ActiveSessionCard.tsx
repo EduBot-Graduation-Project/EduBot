@@ -13,7 +13,7 @@ export function ActiveSessionCard({ session }: ActiveSessionCardProps) {
   const stateMeta = SESSION_STATE_META[session.sessionStateEnum];
 
   return (
-    <div className="flex flex-col justify-between gap-5 rounded-xl bg-card p-5 ring-1 ring-border/60 transition-colors hover:ring-border">
+    <div className="group flex flex-col justify-between gap-5 rounded-xl border border-border/60 lg:border-l-4 lg:border-l-primary/60 bg-card p-5 shadow-xs transition-all duration-200 hover:scale-103 hover:border-border hover:border-l-primary hover:shadow-md">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
