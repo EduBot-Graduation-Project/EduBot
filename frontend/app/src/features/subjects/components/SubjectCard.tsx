@@ -23,7 +23,7 @@ export function SubjectCard({ subject, onSelect }: SubjectCardProps) {
   return (
     <Card
       onClick={() => onSelect(subject)}
-      className='group flex cursor-pointer flex-col justify-between'
+      className='group flex cursor-pointer lg:border-l-4 border-primary/50 hover:border-primary hover:scale-103 duration-200 transition-all flex-col justify-between'
     >
       <CardHeader className='space-y-3'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
