@@ -763,9 +763,50 @@ Encouragement
 
 ## 3. Real-time Communication
 
-هنا هنوثق أحداث SignalR / WebSocket بين الـ Backend والروبوت والسبورة الذكية.
-تفاصيل الـ Events والـ Payload هتتضاف لما نبدأ تنفيذ الـ Sessions والـ Real-time Communication.
+التواصل اللحظي بيتم عن طريق **SignalR** لتحديث حالة الحصص والـ Chunks في الـ Dashboard من غير Refresh.
 
+### Connection Details
+
+* **Hub URL:** `/session-hub`
+* **Used By:** Operator Dashboard
+* **Authentication:**  JWT Token (بيتبعت في الـ Query String عن طريق `accessTokenFactory` في SignalR Client بالشكل `?access_token=<your_token>`)
+
+---
+
+ميثودز بيناديها الـ Frontend باستخدام `connection.invoke(...)` بعد فتح الاتصال مباشرة.
+
+#### JoinActiveSessions
+
+انضمام الأوبريتور لجروب `active-sessions` لاستقبال أي تحديثات لحظية على كل الحصص المفتوحة.
+
+* **Method Name:** `JoinActiveSessions`
+* **Parameters:** None
+* **Group:** `active-sessions`
+
+---
+
+أحداث بيبعتها السيرفر تلقائيًا والـ Frontend بيستمع ليها باستخدام `connection.on(...)`.
+
+#### SessionUpdated
+
+بيتبعت لكل المتصلين في جروب `active-sessions` أول ما تتغير حالة أي حصة (مثل التحول من `Preparing` إلى `Ready`) أو يتغير رقم الـ Chunk الحالي.
+
+* **Event Name:** `SessionUpdated`
+* **Target Group:** `active-sessions`
+
+**Payload:**
+
+```json
+{
+  "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+  "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+  "classroomName": "A/1",
+  "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+  "lessonTitle": "LEC.#1",
+  "sessionStateEnum": "Ready",
+  "currentChunkOrder": 0
+}
+```
 ---
 
 ### ملاحظات

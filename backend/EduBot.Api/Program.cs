@@ -1,9 +1,9 @@
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using EduBot.Api.Infrastructure;
 using EduBot.Api.Modules.Identity.Entities;
 using EduBot.Api.Modules.Identity.Services;
+using EduBot.Api.Modules.Sessions.Hubs;
 using EduBot.Api.Shared.Behaviors;
 using EduBot.Api.Shared.Exceptions;
 using EduBot.Api.Shared.Interfaces;
@@ -20,21 +20,16 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Services Scopes
+builder.Services.AddSignalR();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 builder
     .Services.AddOpenApi()
-    .ConfigureHttpJsonOptions(options =>
-    {
-        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    });
+    .ConfigureHttpJsonOptions(options => { options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
 
 builder
     .Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    });
+    .AddJsonOptions(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblies(typeof(Program).Assembly);
@@ -83,7 +78,21 @@ builder
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]!)
-            ),
+            )
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access-token"];
+
+                var path = context.HttpContext.Request.Path;
+
+                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/session_hub"))
+                    context.Token = accessToken;
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -105,10 +114,7 @@ builder.Services.AddCors(options =>
 
 // Bigger Server File Receive To 500Mb
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 500 * 1024 * 1024);
-builder.Services.Configure<FormOptions>(options =>
-{
-    options.MultipartBodyLengthLimit = 500L * 1024 * 1024;
-});
+builder.Services.Configure<FormOptions>(options => { options.MultipartBodyLengthLimit = 500L * 1024 * 1024; });
 
 var app = builder.Build();
 
@@ -150,12 +156,13 @@ app.UseStaticFiles(
     new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(storagePath),
-        RequestPath = "/edubot-storage",
+        RequestPath = "/edubot-storage"
     }
 );
 
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
+app.MapHub<SessionHub>("/session-hub");
+
 app.Run();
