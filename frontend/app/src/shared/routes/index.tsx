@@ -5,7 +5,6 @@ import OverviewPage from '@/features/overview/pages/OverviewPage';
 import ClassroomsPage from '@/features/classrooms/pages/ClassroomsPage';
 import {
   adminNavigationItems,
-  operatorNavigationItems,
   studentNavigationItems,
 } from '@/shared/config/navigation';
 import DashboardLayout from '@/shared/layouts/AdminLayout';
@@ -17,6 +16,7 @@ import StudentsPage from '@/features/students/pages/StudentPage';
 import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage';
 import { SubjectDetailsPage } from '@/features/subjects/pages/SubjectDetailsPage';
 import { LiveSessionsPage } from '@/features/sessions/pages/LiveSessionsPage';
+import OperatorLayout from '../layouts/OperatorLayout';
 
 // eslint-disable-next-line react-refresh/only-export-components
 function RootRedirect() {
@@ -59,16 +59,9 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/operator',
-        element: (
-          <DashboardLayout
-            items={operatorNavigationItems}
-            roleLabel="Operator Portal"
-          />
-        ),
+        element: <OperatorLayout />,
         children: [
-          { index: true, element: <Navigate to="dashboard" replace /> },
-          { path: 'dashboard', element: <div>Operator Dashboard</div> },
-          { path: 'courses', element: <div>Operator Courses</div> },
+          { index: true, element: <Navigate to="sessions" replace /> },
           { path: 'sessions', element: <LiveSessionsPage /> },
         ],
       },
