@@ -11,11 +11,13 @@ export const ACTIVE_SESSIONS_QUERY_KEY = [
   'active',
 ] as const;
 
-export function useActiveSessions() {
+export function useActiveSessions(isRealtimeConnected = false) {
   return useQuery({
     queryKey: ACTIVE_SESSIONS_QUERY_KEY,
     queryFn: () => sessionApi.getActive(),
     refetchInterval: (query) => {
+      if (isRealtimeConnected) return false;
+
       const sessions = query.state.data ?? [];
       const hasPreparingSession = sessions.some(
         (session) => session.sessionStateEnum === 'Preparing',
