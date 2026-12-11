@@ -3,6 +3,7 @@ import { Plus, Presentation, RefreshCw, Search } from 'lucide-react';
 
 import { EmptyState } from '@/shared/components/common/EmptyState';
 import { PageHeader } from '@/shared/components/common/PageHeader';
+import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { Skeleton } from '@/shared/components/ui/skeleton';
@@ -12,11 +13,37 @@ import { ActiveSessionCard } from '../components/ActiveSessionCard';
 import { CreateSessionDialog } from '../components/CreateSessionDialog';
 import { ACTIVE_SESSION_STATES } from '../components/session.constants';
 import { useActiveSessions } from '../hooks/useSessions';
+import {
+  useSessionSignalR,
+  type SignalRConnectionStatus,
+} from '../hooks/useSessionSignalR';
 import type { SessionStateEnum } from '../types/session.types';
 
 type StateFilter = SessionStateEnum | 'ALL';
 type ModalMode = 'create' | '';
 type SessionFilterKey = 'state' | 'q' | 'modal';
+
+const STATUS_BADGE_CONFIG: Record<
+  SignalRConnectionStatus,
+  { label: string; dotClass: string }
+> = {
+  connected: {
+    label: 'Live Sync',
+    dotClass: 'bg-emerald-500 animate-pulse',
+  },
+  connecting: {
+    label: 'Connecting...',
+    dotClass: 'bg-amber-500 animate-ping',
+  },
+  reconnecting: {
+    label: 'Reconnecting...',
+    dotClass: 'bg-amber-500 animate-ping',
+  },
+  disconnected: {
+    label: 'Offline',
+    dotClass: 'bg-rose-500',
+  },
+};
 
 export function LiveSessionsPage() {
   const { getFilter, setFilter, resetFilters } =
@@ -29,12 +56,15 @@ export function LiveSessionsPage() {
   const isCreateOpen = modalMode === 'create';
   const closeModal = () => resetFilters(['modal']);
 
+  const { status: realtimeStatus } = useSessionSignalR();
+  const isRealtimeConnected = realtimeStatus === 'connected';
+
   const {
     data: sessions = [],
     isLoading,
     isFetching,
     refetch,
-  } = useActiveSessions();
+  } = useActiveSessions(isRealtimeConnected);
 
   const busyClassroomIds = useMemo(
     () => new Set(sessions.map((s) => s.classroomId)),
@@ -60,6 +90,8 @@ export function LiveSessionsPage() {
   const hasActiveFilters =
     selectedState !== 'ALL' || searchQuery.trim().length > 0;
 
+  const badgeInfo = STATUS_BADGE_CONFIG[realtimeStatus];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -67,6 +99,14 @@ export function LiveSessionsPage() {
         description="Monitor active classroom sessions, track AI lesson preparation, and launch new robot-led lessons."
         action={
           <div className="flex items-center gap-2">
+            <Badge
+              variant="outline"
+              className="hidden h-9 items-center gap-2 rounded-full border-border/70 bg-card/70 px-3 text-xs font-medium sm:inline-flex"
+            >
+              <span className={`size-2 rounded-full ${badgeInfo.dotClass}`} />
+              {badgeInfo.label}
+            </Badge>
+
             <Button
               variant="outline"
               size="icon"
@@ -78,6 +118,7 @@ export function LiveSessionsPage() {
                 className={`size-4 ${isFetching ? 'animate-spin' : ''}`}
               />
             </Button>
+
             <Button onClick={() => setFilter('modal', 'create')}>
               <Plus className="mr-2 size-4" />
               New Session

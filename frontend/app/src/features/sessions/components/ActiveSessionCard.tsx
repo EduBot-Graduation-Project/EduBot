@@ -1,4 +1,12 @@
-import { BookOpen, Clock, Layers, Presentation, School } from 'lucide-react';
+import {
+  BookOpen,
+  Clock,
+  Layers,
+  Play,
+  Radio,
+  School,
+} from 'lucide-react';
+import { toast } from 'sonner';
 
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
@@ -11,9 +19,15 @@ interface ActiveSessionCardProps {
 
 export function ActiveSessionCard({ session }: ActiveSessionCardProps) {
   const stateMeta = SESSION_STATE_META[session.sessionStateEnum];
+  const isPreparing = session.sessionStateEnum === 'Preparing';
+  const isReady = session.sessionStateEnum === 'Ready';
+
+  const handleOpenSession = () => {
+    toast.info(`Opening session console for ${session.classroomName}...`);
+  };
 
   return (
-    <div className="group flex flex-col justify-between gap-5 rounded-xl border border-border/60 lg:border-l-4 lg:border-l-primary/60 bg-card p-5 shadow-xs transition-all duration-200 hover:scale-103 hover:border-border hover:border-l-primary hover:shadow-md">
+    <div className="group flex flex-col justify-between gap-5 rounded-xl border border-border/60 bg-card p-5 shadow-xs transition-all duration-200 hover:scale-103 hover:border-border hover:border-l-primary hover:shadow-md lg:border-l-4 lg:border-l-primary/60">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -58,16 +72,27 @@ export function ActiveSessionCard({ session }: ActiveSessionCardProps) {
           </span>
         </div>
 
-        <Button size="sm" variant="secondary" disabled className="gap-1.5">
-          {session.sessionStateEnum === 'Preparing' ? (
+        <Button
+          size="sm"
+          variant={isPreparing ? 'secondary' : 'default'}
+          disabled={isPreparing}
+          onClick={handleOpenSession}
+          className="gap-1.5"
+        >
+          {isPreparing ? (
             <>
-              <Clock className="size-3.5" />
+              <Clock className="size-3.5 animate-spin" />
               Processing...
+            </>
+          ) : isReady ? (
+            <>
+              <Play className="size-3.5" />
+              Start Session
             </>
           ) : (
             <>
-              <Presentation className="size-3.5" />
-              Robot Controls Pending
+              <Radio className="size-3.5" />
+              Open Session
             </>
           )}
         </Button>
