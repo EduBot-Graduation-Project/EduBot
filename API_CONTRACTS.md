@@ -759,6 +759,19 @@ Encouragement
 هنا هنوثق APIs الخاصة بالتواصل بين .NET و FastAPI لمعالجة ملفات PDF وإرجاع محتوى الدروس والـ Chunks.
 تفاصيل الـ Request والـ Response هتتضاف لما نتفق عليها مع فريق الـ AI.
 
+POST /ai/process-lesson
+
+بيستقبل lessonId وfileUrl وgradeLevelEnum وcallbackUrl.
+بيرد 202 فوراً.
+بيشتغل على الدرس في الخلفية.
+وده اللي بيحصل بعد كده
+الخدمة هي اللي بتنده على الباك اند.
+لما تخلص، بتعمل POST على callbackUrl بالنتيجة أو بالخطأ.
+ده مش endpoint عندك، ده endpoint الباك اند (process-result)، وهو اللي المفروض يعمله.
+صفحة /docs
+بتظهر لوحدها من FastAPI.
+منها بتجربي الـ endpoint.
+
 ---
 
 ## 3. Real-time Communication
