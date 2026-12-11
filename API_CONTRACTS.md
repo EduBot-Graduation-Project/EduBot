@@ -752,12 +752,187 @@ Encouragement
 }
 ```
 
+#### Get Session
+
+جلب تفاصيل حصة معينة باستخدام الـ `id` الخاص بيها، شاملة بيانات الفصل، الدرس، الحالة الحالية، ورقم الـ Chunk اللي واقفة عنده.
+
+* **Endpoint:** `GET /api/sessions/{id}`
+* **Used By:** Operator Dashboard
+* **Authentication:** Required (Operator Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Session Retrieved Successfully",
+  "data": {
+    "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+    "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "classroomName": "A/1",
+    "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+    "lessonTitle": "LEC.#1",
+    "sessionStateEnum": "Ready",
+    "currentChunkOrder": 0
+  },
+  "errors": null
+}
+```
+
+#### Start Session
+
+بدء شرح الحصة الدراسية باستخدام الـ `id`. العملية بترفض لو الحصة مش موجودة أو لو حالتها مش `Ready`. أول ما الحصة تبدأ، حالتها بتتحول لـ `Explaining` ورقم الـ Chunk الحالي بيبقى `1`، والسيرفر بيبعت Event لحظي (`SessionUpdated`) عبر SignalR.
+
+* **Endpoint:** `POST /api/sessions/{id}/start`
+* **Used By:** Operator Dashboard
+* **Authentication:** Required (Operator Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Session Started Successfully",
+  "data": {
+    "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+    "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "classroomName": "A/1",
+    "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+    "lessonTitle": "LEC.#1",
+    "sessionStateEnum": "Explaining",
+    "currentChunkOrder": 1
+  },
+  "errors": null
+}
+```
+
 ---
 
 ## 2. Python AI Service
 
 هنا هنوثق APIs الخاصة بالتواصل بين .NET و FastAPI لمعالجة ملفات PDF وإرجاع محتوى الدروس والـ Chunks.
 تفاصيل الـ Request والـ Response هتتضاف لما نتفق عليها مع فريق الـ AI.
+
+
+### 2.1 Process Lesson
+
+`POST /ai/process-lesson`
+
+Sends a lesson PDF to the AI Service for asynchronous processing.
+
+**Request body**
+
+```json
+{
+  "lessonId": "abc123",
+  "fileUrl": "lessons/abc.pdf",
+  "gradeLevelEnum": "Grade6",
+  "callbackUrl": "http://localhost:5019/api/lessons/abc123/process-result"
+}
+```
+
+| Field | Description |
+|---|---|
+| `lessonId` | Unique identifier of the lesson. |
+| `fileUrl` | Relative path of the PDF inside the shared storage folder, e.g. `lessons/<guid>.pdf`. |
+| `gradeLevelEnum` | `Grade1` ... `Grade12`. Used to adapt the explanation level. |
+| `callbackUrl` | Backend endpoint that receives the result. The AI Service posts to it exactly as given. |
+
+**Response: `202 Accepted`**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lesson processing started in background.",
+  "data": null,
+  "errors": null
+}
+```
+
+An invalid body (for example an unknown `gradeLevelEnum`) returns `422`.
+
+### 2.2 Processing Workflow
+
+1. The .NET Backend sends `POST /ai/process-lesson`.
+2. The AI Service returns `202 Accepted` immediately.
+3. The AI Service processes the PDF in the background.
+4. When finished, the AI Service sends `POST` to `callbackUrl` with the result or an error.
+5. The Backend updates the lesson status (`Processing`, `Ready`, `Failed`).
+
+### 2.3 Callback (implemented by the .NET Backend)
+
+`POST {callbackUrl}`
+
+This endpoint belongs to the .NET Backend, not the AI Service. The AI Service retries up to 3 times if it does not respond.
+
+**Success**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lesson processed successfully.",
+  "data": {
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Page title",
+        "chunks": [
+          {
+            "orderIndex": 1,
+            "speechText": "Text the robot says (Egyptian Arabic)",
+            "boardText": "Text shown on the board",
+            "chunkTypeEnum": "Text",
+            "emotionTypeEnum": "Neutral",
+            "audioUrl": null,
+            "imageUrl": "images/abc123/p1_img1.png"
+          }
+        ]
+      }
+    ]
+  },
+  "errors": null
+}
+```
+
+**Failure**
+
+```json
+{
+  "isSuccess": false,
+  "message": "Failed to process lesson PDF.",
+  "data": null,
+  "errors": {
+    "pdf": ["Could not extract readable text from the provided file."]
+  }
+}
+```
+
+Possible error keys: `file`, `pdf`, `llm`, `tts`, `server`.
+
+### 2.4 Enums
+
+| Enum | Values |
+|---|---|
+| `ChunkTypeEnum` | `Text`, `Equation`, `Diagram`, `Image` |
+| `EmotionTypeEnum` | `Neutral`, `Curiosity`, `Surprise`, `Encouragement` |
+| `GradeLevelEnum` | `Grade1` ... `Grade12` |
+
+### 2.5 Shared Storage
+
+All services read and write the same root folder (`Storage:RootPath` in the Backend, `EDUBOT_STORAGE_ROOT` in the AI Service):
+
+```
+<storage root>/
+   lessons/<guid>.pdf        uploaded by the Backend
+   images/<lessonId>/...     written by the AI Service
+   audios/<lessonId>/...     written by the audio service
+```
+
+All paths in requests and responses are **relative** to the storage root, never absolute paths or URLs.
+
+### 2.6 API Documentation
+
+FastAPI provides interactive Swagger UI at `/docs`, which can be used to inspect and test the AI Service endpoints.
 
 ---
 
