@@ -1,9 +1,9 @@
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { BrandLogo } from '@/shared/components/BrandLogo';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { Button } from '@/shared/components/ui/button';
 import { getCurrentUser } from '@/shared/lib/auth';
 import { LogOut } from 'lucide-react';
-
 
 export function OperatorFloatingNavbar() {
   const logout = useLogout();
@@ -11,7 +11,7 @@ export function OperatorFloatingNavbar() {
 
   return (
     <header className="fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2">
-      <nav className="flex h-14 items-center justify-between gap-3 rounded-full border border-border/70 bg-card/85 px-3 shadow-lg shadow-black/5 backdrop-blur-md transition-all">
+      <nav className="flex h-14 items-center justify-between gap-3 rounded-full border border-border/70 bg-card/85 px-3 shadow-lg shadow-black/5 backdrop-blur-md transition-all dark:shadow-black/30">
         <div className="flex items-center gap-2.5 pl-1">
           <BrandLogo className="size-9 rounded-full shadow-xs" />
           <div className="flex items-center gap-2">
@@ -21,9 +21,8 @@ export function OperatorFloatingNavbar() {
           </div>
         </div>
 
-       
-
         <div className="flex items-center gap-2">
+          <ThemeToggle />
 
           {currentUser && (
             <div className="hidden items-center gap-2 rounded-full border border-border/60 bg-muted/40 py-1 pr-2.5 pl-1.5 lg:flex">
