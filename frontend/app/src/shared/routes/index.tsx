@@ -16,6 +16,7 @@ import StudentsPage from '@/features/students/pages/StudentPage';
 import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage';
 import { SubjectDetailsPage } from '@/features/subjects/pages/SubjectDetailsPage';
 import { LiveSessionsPage } from '@/features/sessions/pages/LiveSessionsPage';
+import { SessionDetailsPage } from '@/features/sessions/pages/SessionDetailsPage';
 import OperatorLayout from '../layouts/OperatorLayout';
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -48,7 +49,7 @@ export const router = createBrowserRouter([
           { path: 'overview', element: <OverviewPage /> },
           { path: 'classrooms', element: <ClassroomsPage /> },
           { path: 'students', element: <StudentsPage /> },
-          { path: 'subjects', element: <SubjectsPage />},
+          { path: 'subjects', element: <SubjectsPage /> },
           { path: 'subjects/:subjectId', element: <SubjectDetailsPage /> },
         ],
       },
@@ -63,6 +64,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="sessions" replace /> },
           { path: 'sessions', element: <LiveSessionsPage /> },
+          { path: 'sessions/:sessionId', element: <SessionDetailsPage /> },
         ],
       },
     ],
