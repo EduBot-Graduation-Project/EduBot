@@ -60,6 +60,13 @@ class PdfLessonExtractor:
                     )
                 )
 
+        # orderIndex keeps counting across pages (page 2 continues after page 1)
+        counter = 0
+        for page_dto in pages:
+            for chunk in page_dto.chunks:
+                counter += 1
+                chunk.orderIndex = counter
+
         logger.info("Completed PDF extraction. Total pages=%d", len(pages))
         return ProcessedLessonPayload(pages=pages)
 
