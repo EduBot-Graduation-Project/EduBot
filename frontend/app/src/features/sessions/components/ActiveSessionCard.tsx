@@ -6,7 +6,7 @@ import {
   Radio,
   School,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { useNavigate } from 'react-router';
 
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
@@ -18,12 +18,13 @@ interface ActiveSessionCardProps {
 }
 
 export function ActiveSessionCard({ session }: ActiveSessionCardProps) {
+  const navigate = useNavigate();
   const stateMeta = SESSION_STATE_META[session.sessionStateEnum];
   const isPreparing = session.sessionStateEnum === 'Preparing';
   const isReady = session.sessionStateEnum === 'Ready';
 
   const handleOpenSession = () => {
-    toast.info(`Opening session console for ${session.classroomName}...`);
+    navigate(`/operator/sessions/${session.sessionId}`);
   };
 
   return (
