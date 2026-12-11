@@ -20,16 +20,23 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Services Scopes
+builder.Services.AddHttpClient();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 builder
     .Services.AddOpenApi()
-    .ConfigureHttpJsonOptions(options => { options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
+    .ConfigureHttpJsonOptions(options =>
+    {
+        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 builder
     .Services.AddControllers()
-    .AddJsonOptions(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblies(typeof(Program).Assembly);
@@ -78,7 +85,7 @@ builder
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]!)
-            )
+            ),
         };
 
         options.Events = new JwtBearerEvents
@@ -89,10 +96,10 @@ builder
 
                 var path = context.HttpContext.Request.Path;
 
-                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/session_hub"))
+                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/session-hub"))
                     context.Token = accessToken;
                 return Task.CompletedTask;
-            }
+            },
         };
     });
 
@@ -114,7 +121,10 @@ builder.Services.AddCors(options =>
 
 // Bigger Server File Receive To 500Mb
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 500 * 1024 * 1024);
-builder.Services.Configure<FormOptions>(options => { options.MultipartBodyLengthLimit = 500L * 1024 * 1024; });
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 500L * 1024 * 1024;
+});
 
 var app = builder.Build();
 
@@ -156,7 +166,7 @@ app.UseStaticFiles(
     new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(storagePath),
-        RequestPath = "/edubot-storage"
+        RequestPath = "/edubot-storage",
     }
 );
 
