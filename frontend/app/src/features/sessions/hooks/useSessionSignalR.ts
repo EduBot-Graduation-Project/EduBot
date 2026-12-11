@@ -5,7 +5,10 @@ import { toast } from 'sonner';
 
 import { TOKEN_KEY } from '@/shared/lib/auth';
 import type { ActiveSession } from '../types/session.types';
-import { ACTIVE_SESSIONS_QUERY_KEY } from './useSessions';
+import {
+  ACTIVE_SESSIONS_QUERY_KEY,
+  sessionDetailQueryKey,
+} from './useSessions';
 
 export type SignalRConnectionStatus =
   | 'connecting'
@@ -51,6 +54,11 @@ export function useSessionSignalR() {
     };
 
     connection.on('SessionUpdated', (updatedSession: ActiveSession) => {
+      queryClient.setQueryData<ActiveSession>(
+        sessionDetailQueryKey(updatedSession.sessionId),
+        (oldDetail) => (oldDetail ? updatedSession : undefined),
+      );
+
       queryClient.setQueryData<ActiveSession[]>(
         ACTIVE_SESSIONS_QUERY_KEY,
         (oldSessions = []) => {
