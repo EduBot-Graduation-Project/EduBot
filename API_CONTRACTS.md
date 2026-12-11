@@ -752,6 +752,60 @@ Encouragement
 }
 ```
 
+#### Get Session
+
+جلب تفاصيل حصة معينة باستخدام الـ `id` الخاص بيها، شاملة بيانات الفصل، الدرس، الحالة الحالية، ورقم الـ Chunk اللي واقفة عنده.
+
+* **Endpoint:** `GET /api/sessions/{id}`
+* **Used By:** Operator Dashboard
+* **Authentication:** Required (Operator Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Session Retrieved Successfully",
+  "data": {
+    "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+    "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "classroomName": "A/1",
+    "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+    "lessonTitle": "LEC.#1",
+    "sessionStateEnum": "Ready",
+    "currentChunkOrder": 0
+  },
+  "errors": null
+}
+```
+
+#### Start Session
+
+بدء شرح الحصة الدراسية باستخدام الـ `id`. العملية بترفض لو الحصة مش موجودة أو لو حالتها مش `Ready`. أول ما الحصة تبدأ، حالتها بتتحول لـ `Explaining` ورقم الـ Chunk الحالي بيبقى `1`، والسيرفر بيبعت Event لحظي (`SessionUpdated`) عبر SignalR.
+
+* **Endpoint:** `POST /api/sessions/{id}/start`
+* **Used By:** Operator Dashboard
+* **Authentication:** Required (Operator Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "Session Started Successfully",
+  "data": {
+    "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+    "classroomId": "01a2190f-2225-7c77-b2ea-5aeae7fe14ed",
+    "classroomName": "A/1",
+    "lessonId": "01a232d6-c790-7197-aa0f-43c04fd0a4ba",
+    "lessonTitle": "LEC.#1",
+    "sessionStateEnum": "Explaining",
+    "currentChunkOrder": 1
+  },
+  "errors": null
+}
+```
+
 ---
 
 ## 2. Python AI Service
