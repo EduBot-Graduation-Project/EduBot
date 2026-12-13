@@ -3,13 +3,16 @@ import { toast } from 'sonner';
 
 import { ApiError } from '@/shared/lib/api-client';
 import { sessionApi } from '../api/session.api';
-import type { CreateSessionRequest } from '../types/session.types';
+import type { ActiveSession, CreateSessionRequest } from '../types/session.types';
 
 export const SESSIONS_QUERY_KEY = ['sessions'] as const;
 export const ACTIVE_SESSIONS_QUERY_KEY = [
   ...SESSIONS_QUERY_KEY,
   'active',
 ] as const;
+
+export const sessionDetailQueryKey = (id: string) =>
+  [...SESSIONS_QUERY_KEY, 'detail', id] as const;
 
 export function useActiveSessions(isRealtimeConnected = false) {
   return useQuery({
@@ -24,6 +27,14 @@ export function useActiveSessions(isRealtimeConnected = false) {
       );
       return hasPreparingSession ? 5000 : false;
     },
+  });
+}
+
+export function useSession(id: string) {
+  return useQuery({
+    queryKey: sessionDetailQueryKey(id),
+    queryFn: () => sessionApi.getById(id),
+    enabled: Boolean(id),
   });
 }
 
@@ -45,6 +56,37 @@ export function useCreateSession() {
         error instanceof ApiError
           ? error.message
           : 'Failed to create session.';
+      toast.error(message);
+    },
+  });
+}
+
+export function useStartSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => sessionApi.start(id),
+    onSuccess: (updatedSession) => {
+      queryClient.setQueryData<ActiveSession>(
+        sessionDetailQueryKey(updatedSession.sessionId),
+        updatedSession,
+      );
+      queryClient.setQueryData<ActiveSession[]>(
+        ACTIVE_SESSIONS_QUERY_KEY,
+        (oldSessions = []) =>
+          oldSessions.map((session) =>
+            session.sessionId === updatedSession.sessionId
+              ? updatedSession
+              : session,
+          ),
+      );
+      toast.success(
+        `Session started for ${updatedSession.classroomName}. Robot is now explaining.`,
+      );
+    },
+    onError: (error: unknown) => {
+      const message =
+        error instanceof ApiError ? error.message : 'Failed to start session.';
       toast.error(message);
     },
   });
