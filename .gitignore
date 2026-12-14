@@ -1,35 +1,29 @@
-# .NET Build & Runtime
-[Bb]in/
-[Oo]bj/
-[Dd]ebug/
-[Rr]elease/
-*.user
-*.suo
-*.userosscache
-*.sln.docstates
-*.cache
-*.dll
-*.exe
-*.pdb
-
-# IDEs & Editors (Rider, VS Code, Visual Studio)
-.idea/
-.vscode/
-.vs/
-
-# Secrets & Environment Variables
-.env
-.env.*
-*.secret
-appsettings.Production.json
-
-# Python / AI
+# Python
 __pycache__/
 *.py[cod]
-.venv/
-venv/
 
-# OS & Logs
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
 .DS_Store
 Thumbs.db
-*.log
+
+# Streamlit secrets
+.streamlit/secrets.toml

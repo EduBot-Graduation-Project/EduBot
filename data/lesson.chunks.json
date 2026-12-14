@@ -1,0 +1,214 @@
+{
+  "lessonId": "00000000-0000-0000-0000-000000000001",
+  "totalPages": 1,
+  "lessonPages": [
+    {
+      "id": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+      "pageNumber": 1,
+      "title": "الخلية الحيوانية",
+      "lessonId": "00000000-0000-0000-0000-000000000001",
+      "lessonChunks": [
+        {
+          "orderIndex": 1,
+          "speechText": "أهلا بيكم يا أبطال، النهارده هنتعرف سوا على الخلية الحيوانية!",
+          "boardText": "الخلية الحيوانية",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Encouragement"
+        },
+        {
+          "orderIndex": 2,
+          "speechText": "دي بتكون الوحدة الأساسية للبناء والوظيفة في أجسام الحيوانات والإنسان.",
+          "boardText": "الوحدة الأساسية للبناء والوظيفة في أجسام الحيوانات والإنسان",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 3,
+          "speechText": "الخلية الحيوانية حقيقية النواة، وهي اللبنة الأساسية اللي بتبني جسم الحيوان والإنسان.",
+          "boardText": "الخلية الحيوانية خلية حقيقية النواة، تُعدّ اللبنة الأساسية التي تتكوّن منها أجسام الحيوانات ومنها الإنسان.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 4,
+          "speechText": "هي صغيرة جدا ومش بنشوفها غير بالمجهر، وجواها عضيات بتتعاون عشان تعيش وتنمو وتنقسم وتستجيب للي حواليها.",
+          "boardText": "وهي صغيرة جدا لا تُرى إلا بالمجهر، غير أنها تضم عدداً من العضيّات التي يؤدي ك ل منها وظيفة محددة، فتتعاون معًا لتحافظ على حياة الخلية وتمكّنها من النمو والانقسام والاستجابة لما يحيط بها.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Surprise"
+        },
+        {
+          "orderIndex": 5,
+          "speechText": "بصوا معايا كده على الرسم التوضيحي ده، بيورّينا أجزاء الخلية الحيوانية بشكل مبسط.",
+          "boardText": "شكل توضيحي مبسّط لأجزاء الخلية الحيوانية (الأحجام والأشكال غير دقيقة)",
+          "imageUrl": "http://localhost:8000/extracted_images/00000000-0000-0000-0000-000000000001_p1_img1.png",
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Image",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 6,
+          "speechText": "يا ترى إيه هي أجزاء الخلية ووظيفة كل جزء فيها؟ تعالوا نشوف!",
+          "boardText": "أجزاء الخلية ووظائفها",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Curiosity"
+        },
+        {
+          "orderIndex": 7,
+          "speechText": "غشاء البلازما غلاف رقيق ومرن بيحوط الخلية، وينظم دخول المواد ليها وخروجها منها.",
+          "boardText": "غشاء البلازما — غلاف رقيق مرن يحيط بالخلية، وينظّم دخول المواد إليها وخروجها.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 8,
+          "speechText": "السيتوبلازم مادة هلامية بتملى الخلية وحوالين العضيات، وبتحصل فيه تفاعلات حيوية كتيرة.",
+          "boardText": "السيتوبلازم — مادة هلامية تملأ الخلية وتحيط بالعضيّات، وتجري فيها تفاعلات حيوية كثيرة.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 9,
+          "speechText": "الشبكة الإندوبلازمية الخشنة شايلة ريبوسومات على سطحها، وبتشارك في تصنيع البروتينات ونقلها.",
+          "boardText": "الشبكة الإندوبلازمية الخشنة — تحمل الريبوسومات على سطحها، وتشارك في تصنيع البروتينات ونقلها.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 10,
+          "speechText": "جهاز جولجي بيعدل البروتينات ويعبيها في حويصلات، ويبعتها لأماكنها أو لبرة الخلية.",
+          "boardText": "جهاز جولجي — يعدّل البروتينات ويعبّئها في حويصلات ويرسلها إلى وجهاتها أو خارج الخلية.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 11,
+          "speechText": "الليسوسومات أكياس فيها إنزيمات هاضمة، بتفكك الفضلات والعضيات التالفة.",
+          "boardText": "الليسوسومات — أكياس تحوي إنزيمات هاضمة تفكّك الفضلات والعضيّات التالفة.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 12,
+          "speechText": "الفجوات دي حويصلات صغيرة، بتخزن المية والأكل والفضلات لوقت مؤقت.",
+          "boardText": "الفجوات — حويصلات صغيرة تخزّن الماء والغذاء والفضلات مؤقتًا.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 13,
+          "speechText": "النواة هي مركز التحكم، وفيها المادة الوراثية دي إن إيه وبتوجه كل أنشطة الخلية.",
+          "boardText": "النواة — مركز التحكم في الخلية؛ تحوي المادة الوراثية (DNA) وتوجّه أنشطة الخلية.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 14,
+          "speechText": "الميتوكوندريا هي محطات الطاقة، بتنتج طاقة إيه تي بي عن طريق التنفس الخلوي!",
+          "boardText": "الميتوكوندريا — «محطات الطاقة»؛ تنتج الطاقة (ATP) من خلال التنفس الخلوي.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Surprise"
+        },
+        {
+          "orderIndex": 15,
+          "speechText": "الشبكة الإندوبلازمية الملساء مافيهاش ريبوسومات، بتصنع الدهون وبتساعد في إزالة سمية بعض المواد.",
+          "boardText": "الشبكة الإندوبلازمية الملساء — خالية من الريبوسومات؛ تصنّع الدهون وتُسهم في إزالة سمّية بعض المواد.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 16,
+          "speechText": "الريبوسومات دي حبيبات دقيقة، وهي المكان اللي بيتصنع فيه البروتينات جوة الخلية.",
+          "boardText": "الريبوسومات — حبيبات دقيقة هي مواقع بناء البروتينات داخل الخلية.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 17,
+          "speechText": "المريكزات بتنظم الخيوط المغزلية، اللي بتوزع الكروموسومات وقت انقسام الخلية.",
+          "boardText": "المريكزات — تنظّم الخيوط المغزلية التي توزّع الكروموسومات أثناء انقسام الخلية.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 18,
+          "speechText": "عارفين إن جسم الإنسان فيه من تلاتين لأربعين تريليون خلية، وقطر الخلية من عشرة لتلاتين ميكرومتر تقريبا؟",
+          "boardText": "هل تعلم؟ يحتوي جسم الإنسان البالغ على ما يقارب ثلاثين إلى أربعين تريليون خلية، ويتراوح قطر الخلية الحيوانية النموذجية بين 10 و30 ميكرومتراً تقريبًا.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Curiosity"
+        },
+        {
+          "orderIndex": 19,
+          "speechText": "بتفرق عن النباتية إن مافيهاش جدار خلوي ولا بلاستيدات، وفجواتها صغيرة وشكلها مش منتظم وعندها مريكزات.",
+          "boardText": "ما الذي يميزّها عن الخلية النباتية؟ لا تحتوي الخلية الحيوانية على جدار خلوي ولا على بلاستيدات خضراء، وفجواتها صغيرة متعددة بدل الفجوة المركزية الكبيرة، ولذلك يكون شكلها غير منتظم في الغالب، وتمتلك مريكزات تشارك في الانقسام.",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Neutral"
+        },
+        {
+          "orderIndex": 20,
+          "speechText": "وده كان ملخص درسنا عن الخلية الحيوانية، برافو عليكم يا شطار!",
+          "boardText": "الخلية الحيوانية — ملخّص تعليمي",
+          "imageUrl": null,
+          "audioUrl": null,
+          "lessonPageId": "cfef2ab3-bdb0-4873-8776-5030de6b8b12",
+          "chunkTypeEnum": "Text",
+          "emotionTypeEnum": "Encouragement"
+        }
+      ]
+    }
+  ]
+}
