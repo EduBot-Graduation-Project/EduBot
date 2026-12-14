@@ -4,7 +4,7 @@ call the backend back.
 Flow (see "From .NET To Python" in the Roadmap):
   .NET  --POST /ai/process-lesson-->  FastAPI   (answers 202 at once)
   FastAPI works in the background:
-      PDF  ->  text only  ->  LLM (prompt)  ->  pages + chunks JSON
+      PDF  ->  text only  ->  LLM (ONE request for the whole lesson)  ->  pages + chunks JSON
   then FastAPI --POST callbackUrl-->  .NET   (ApiResponse with the pages, or the errors)
 """
 import logging
@@ -104,29 +104,31 @@ def generate_payload(
     grade: Optional[GradeLevelEnum] = None,
     builder: Optional[LessonBuilder] = None,
 ) -> ProcessedLessonPayload:
-    """Text of the PDF pages -> the lesson JSON. One LLM request per PDF page.
+    """Text of the PDF pages -> the lesson JSON. ONE LLM request for the whole lesson.
 
     A lessonPage is one board page (a slide). One PDF page can give several board pages.
     pageNumber and orderIndex count on through the whole lesson: board page 4 continues after
     board page 3, chunk 21 continues after chunk 20, even when a new PDF page starts.
     A PDF page without text (only a picture, for example) is skipped.
-    Raises an exception if the LLM cannot build a page.
+    Raises an exception if the LLM cannot build the lesson.
     """
-    builder = builder or LessonBuilder()
-    pages: List[LessonPageDTO] = []
-    page_counter = 0
-    chunk_counter = 0
+    pages_with_text = []
     for page_text in page_texts:
-        if not page_text.text:
+        if page_text.text:
+            pages_with_text.append((page_text.pageNumber, page_text.text))
+        else:
             logger.info("PDF page %d has no text, skipped", page_text.pageNumber)
-            continue
-        for board_page in builder.build_pages(page_text.pageNumber, page_text.text, grade):
-            page_counter += 1
-            board_page.pageNumber = page_counter
-            for chunk in board_page.chunks:
-                chunk_counter += 1
-                chunk.orderIndex = chunk_counter
-            pages.append(board_page)
+    if not pages_with_text:
+        return ProcessedLessonPayload(pages=[])
+
+    builder = builder or LessonBuilder()
+    pages: List[LessonPageDTO] = builder.build_lesson(pages_with_text, grade)
+    chunk_counter = 0
+    for page_counter, board_page in enumerate(pages, start=1):
+        board_page.pageNumber = page_counter
+        for chunk in board_page.chunks:
+            chunk_counter += 1
+            chunk.orderIndex = chunk_counter
     return ProcessedLessonPayload(pages=pages)
 
 
