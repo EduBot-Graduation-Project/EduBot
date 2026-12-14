@@ -1,0 +1,6 @@
+.env
+__pycache__/
+.venv/
+lesson.pdf
+lesson.chunks.json
+*.text.txt
