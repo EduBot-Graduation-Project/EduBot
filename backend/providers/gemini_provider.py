@@ -3,6 +3,8 @@ import base64
 import io
 import re
 import wave
+import traceback
+from pathlib import Path
 
 from google import genai
 from google.genai import types
@@ -22,19 +24,14 @@ class GeminiTTSProvider:
             api_key=api_key,
             http_options=types.HttpOptions(
                 api_version="v1beta",
-                retry_options=types.HttpRetryOptions(
-                    attempts=1
-                ),
+                retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
 
     @staticmethod
     def _get_status_code(error):
-        """Extract HTTP status code from Google GenAI SDK errors."""
-
         for attribute in ("code", "status_code"):
             value = getattr(error, attribute, None)
-
             if value is not None:
                 try:
                     return int(value)
@@ -42,26 +39,16 @@ class GeminiTTSProvider:
                     pass
 
         response = getattr(error, "response", None)
-
         if response is not None:
             for attribute in ("status_code", "status"):
                 value = getattr(response, attribute, None)
-
                 if value is not None:
                     try:
                         return int(value)
                     except (TypeError, ValueError):
                         pass
 
-        message_parts = [str(error)]
-
-        for attribute in ("message", "status", "details", "args"):
-            value = getattr(error, attribute, None)
-
-            if value is not None:
-                message_parts.append(str(value))
-
-        message = " ".join(message_parts).upper()
+        message = str(error).upper()
 
         if any(term in message for term in (
             "RESOURCE_EXHAUSTED",
@@ -71,20 +58,29 @@ class GeminiTTSProvider:
         )):
             return 429
 
-        match = re.search(
-            r"\b(429|500|502|503|504)\b",
-            message,
-        )
+        match = re.search(r"\b(429|500|502|503|504)\b", message)
+        return int(match.group(1)) if match else None
 
-        if match:
-            return int(match.group(1))
+    @staticmethod
+    def _log_error(error, model_name):
+        log_path = Path(__file__).resolve().parents[2] / "tts_error.log"
 
-        return None
+        with open(log_path, "a", encoding="utf-8") as log_file:
+            log_file.write(f"\nModel: {model_name}\n")
+            log_file.write(f"Error type: {type(error).__name__}\n")
+            log_file.write(f"Error details: {ascii(str(error))}\n")
+
+            traceback.print_exception(
+                type(error),
+                error,
+                error.__traceback__,
+                file=log_file,
+            )
+
+            log_file.write("\n" + "=" * 60 + "\n")
 
     @staticmethod
     def _convert_to_wav(audio_data: bytes) -> bytes:
-        """Return WAV data, wrapping raw PCM when necessary."""
-
         if audio_data.startswith(b"RIFF"):
             return audio_data
 
@@ -98,11 +94,7 @@ class GeminiTTSProvider:
 
         return wav_buffer.getvalue()
 
-    def generate_audio(
-        self,
-        text: str,
-        voice_name: str = "Puck",
-    ) -> bytes:
+    def generate_audio(self, text: str, voice_name: str = "Puck") -> bytes:
 
         if not text or not text.strip():
             raise ValueError("Text cannot be empty")
@@ -110,11 +102,7 @@ class GeminiTTSProvider:
         last_error = None
 
         for index, model_name in enumerate(self.MODELS):
-
-            print(
-                f"\nTrying TTS model: {model_name}",
-                flush=True,
-            )
+            print(f"\nTrying TTS model: {model_name}", flush=True)
 
             try:
                 interaction = self.client.interactions.create(
@@ -149,18 +137,14 @@ class GeminiTTSProvider:
                     ],
                     response_format={"type": "audio"},
                     generation_config={
-                        "speech_config": [
-                            {"voice": voice_name}
-                        ]
+                        "speech_config": [{"voice": voice_name}]
                     },
                 )
 
                 output_audio = interaction.output_audio
 
                 if output_audio is None or not output_audio.data:
-                    raise RuntimeError(
-                        "Gemini did not return audio data"
-                    )
+                    raise RuntimeError("Gemini did not return audio data")
 
                 audio_data = base64.b64decode(output_audio.data)
                 wav_data = self._convert_to_wav(audio_data)
@@ -169,29 +153,19 @@ class GeminiTTSProvider:
                     f"Audio generated successfully using {model_name}",
                     flush=True,
                 )
-
                 return wav_data
 
             except Exception as error:
                 last_error = error
+
+                self._log_error(error, model_name)
+
                 status_code = self._get_status_code(error)
 
-                print(
-                    f"Model failed: {model_name}",
-                    flush=True,
-                )
-                print(
-                    f"Error type: {type(error).__name__}",
-                    flush=True,
-                )
-                print(
-                    f"Detected status code: {status_code}",
-                    flush=True,
-                )
-                print(
-                    f"Error details: {error}",
-                    flush=True,
-                )
+                print(f"Model failed: {model_name}", flush=True)
+                print(f"Error type: {type(error).__name__}", flush=True)
+                print(f"Detected status code: {status_code}", flush=True)
+                print(f"Error details: {ascii(str(error))}", flush=True)
 
                 has_next_model = index < len(self.MODELS) - 1
 
@@ -199,10 +173,8 @@ class GeminiTTSProvider:
                     status_code in self.RETRYABLE_STATUS_CODES
                     and has_next_model
                 ):
-                    next_model = self.MODELS[index + 1]
-
                     print(
-                        f"Switching automatically to: {next_model}",
+                        f"Switching automatically to: {self.MODELS[index + 1]}",
                         flush=True,
                     )
                     continue
@@ -215,6 +187,4 @@ class GeminiTTSProvider:
 
                 raise
 
-        raise last_error or RuntimeError(
-            "All TTS models failed"
-        )
+        raise last_error or RuntimeError("All TTS models failed")
