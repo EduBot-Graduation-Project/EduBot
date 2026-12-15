@@ -21,7 +21,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Services Scopes
 builder.Services.AddHttpClient();
-builder.Services.AddSignalR();
+builder
+    .Services.AddSignalR()
+    .AddJsonProtocol(options =>
+    {
+        options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 builder
@@ -111,7 +117,7 @@ builder.Services.AddCors(options =>
         policy =>
         {
             policy
-                .WithOrigins(builder.Configuration["AppUrl"]!)
+                .WithOrigins(builder.Configuration["AppUrl"]!, builder.Configuration["BoardUrl"]!)
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
@@ -174,5 +180,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<SessionHub>("/session-hub");
+app.MapHub<ClassroomHub>("/classroom-hub");
 
 app.Run();

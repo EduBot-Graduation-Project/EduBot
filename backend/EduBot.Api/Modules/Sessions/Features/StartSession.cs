@@ -48,6 +48,16 @@ public class StartSessionHandler(ApplicationDbContext context, IPublisher publis
         if (classroom is null || lesson is null)
             return Result<ActiveSessionDto>.NotFound("There Is Problem While Start Session");
 
+        var firstChunk = await context
+            .LessonChunks.Include(lc => lc.LessonPage)
+            .FirstOrDefaultAsync(
+                lc => lc.OrderIndex == 1 && lc.LessonPage.LessonId == session.LessonId,
+                cancellationToken
+            );
+
+        if (firstChunk is null)
+            return Result<ActiveSessionDto>.Failure("No Chunks Available");
+
         session.CurrentChunkOrder = 1;
         session.SessionStateEnum = SessionStateEnum.Explaining;
 
@@ -66,6 +76,19 @@ public class StartSessionHandler(ApplicationDbContext context, IPublisher publis
         var sessionUpdatedEvent = new SessionUpdatedEvent(sessionDto);
 
         await publisher.Publish(sessionUpdatedEvent);
+
+        var chunk = new ClassroomChunkDto(
+            firstChunk.BoardText,
+            firstChunk.AudioUrl ?? "",
+            firstChunk.ImageUrl ?? "",
+            firstChunk.ChunkTypeEnum,
+            firstChunk.EmotionTypeEnum,
+            session.Id,
+            firstChunk.LessonPage.PageNumber,
+            firstChunk.LessonPage.Title
+        );
+
+        await publisher.Publish(new DeliverChunkEvent(session.ClassroomId, chunk));
 
         return Result<ActiveSessionDto>.Success(sessionDto, "Session Started Successfully");
     }

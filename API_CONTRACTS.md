@@ -51,7 +51,7 @@ Authorization: Bearer <your_token>
 - **Endpoint:** `POST /api/auth/login`
 - **Used By:** Admin / Teacher / Student Frontend
 - **Authentication:** Not Required
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -105,7 +105,7 @@ Grade12
 - **Endpoint:** `POST /api/classrooms`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -138,7 +138,7 @@ Grade12
 - **Optional Query:** `?gradeLevelEnum=Grade12`
 - **Used By:** Admin / Operator Dashboard
 - **Authentication:** Required (Admin or Operator Role)
-**Response:**
+  **Response:**
 
 ```json
 {
@@ -162,7 +162,7 @@ Grade12
 - **Endpoint:** `PUT /api/classrooms/{id}`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -193,7 +193,7 @@ Grade12
 - **Endpoint:** `DELETE /api/classrooms/{id}`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Response:**
+  **Response:**
 
 ```json
 {
@@ -227,7 +227,7 @@ Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
 - **Endpoint:** `POST /api/students`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -260,7 +260,7 @@ Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
 - **Optional Query:** `?gradeLevelEnum=Grade12`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Response:**
+  **Response:**
 
 ```json
 {
@@ -286,7 +286,7 @@ Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
 - **Endpoint:** `GET /api/students/{id}`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Response:**
+  **Response:**
 
 ```json
 {
@@ -310,7 +310,7 @@ Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
 - **Endpoint:** `PUT /api/students/{id}`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -343,7 +343,7 @@ Grade7, Grade8, Grade9, Grade10, Grade11, Grade12
 - **Endpoint:** `DELETE /api/students/{id}`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Response:**
+  **Response:**
 
 ```json
 {
@@ -389,7 +389,7 @@ SecondTerm
 - **Endpoint:** `POST /api/subjects`
 - **Used By:** Admin Dashboard
 - **Authentication:** Required (Admin Role)
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -429,7 +429,7 @@ SecondTerm
 - **Authentication:** Required (Admin Role)
 
 - **Content-Type:** `multipart/form-data`
-الطلب هنا `FormData` مش JSON، عشان بنبعت ملفات.
+  الطلب هنا `FormData` مش JSON، عشان بنبعت ملفات.
 
 | Field            | Type     | Required | Description                              |
 | ---------------- | -------- | -------- | ---------------------------------------- |
@@ -470,7 +470,7 @@ SecondTerm
 - **Used By:** Admin / Operator Dashboard
 
 - **Authentication:** Required (Admin or Operator Role)
-النتائج بترجع مترتبة حسب المرحلة، ثم الترم، ثم اسم المادة.
+  النتائج بترجع مترتبة حسب المرحلة، ثم الترم، ثم اسم المادة.
 
 **Response:**
 
@@ -538,7 +538,7 @@ SecondTerm
 | Value        | Meaning                          |
 | ------------ | -------------------------------- |
 | `Uploaded`   | الملف اترفع ولسه متعالجش بالـ AI |
-| `Processing` | الملف بيتعالج حاليًا              |
+| `Processing` | الملف بيتعالج حاليًا             |
 | `Ready`      | الدرس جاهز                       |
 | `Failed`     | حصلت مشكلة أثناء معالجة الملف    |
 
@@ -565,6 +565,7 @@ Encouragement
 ```
 
 ##### Add Lesson
+
 إضافة درس جديد (ملف PDF) لمادة موجودة بالفعل.
 
 - **Endpoint:** `POST /api/lessons`
@@ -572,10 +573,10 @@ Encouragement
 - **Authentication:** Required (Admin Role)
 - **Content-Type:** `multipart/form-data`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `subjectId` | Guid | Yes | الـ Id الخاص بالمادة |
-| `file` | PDF File | Yes | ملف الدرس بصيغة PDF |
+| Field       | Type     | Required | Description          |
+| ----------- | -------- | -------- | -------------------- |
+| `subjectId` | Guid     | Yes      | الـ Id الخاص بالمادة |
+| `file`      | PDF File | Yes      | ملف الدرس بصيغة PDF  |
 
 **Response:**
 
@@ -688,8 +689,8 @@ Encouragement
 | ------------ | ---------------------------------------------- |
 | `Preparing`  | الدرس لسه بيتعالج بالـ AI والحصة مستنياه يجهز  |
 | `Ready`      | الدرس جاهز والحصة مستنية الأوبريتور يبدأ الشرح |
-| `Explaining` | الروبوت بيشرح الدرس حاليًا                      |
-| `Paused`     | الشرح متوقف مؤقتًا                              |
+| `Explaining` | الروبوت بيشرح الدرس حاليًا                     |
+| `Paused`     | الشرح متوقف مؤقتًا                             |
 | `Completed`  | الحصة انتهت                                    |
 
 #### Create Session
@@ -700,7 +701,7 @@ Encouragement
 - **Endpoint:** `POST /api/sessions`
 - **Used By:** Operator Dashboard
 - **Authentication:** Required (Operator Role)
-**Request:**
+  **Request:**
 
 ```json
 {
@@ -756,9 +757,9 @@ Encouragement
 
 جلب تفاصيل حصة معينة باستخدام الـ `id` الخاص بيها، شاملة بيانات الفصل، الدرس، الحالة الحالية، ورقم الـ Chunk اللي واقفة عنده.
 
-* **Endpoint:** `GET /api/sessions/{id}`
-* **Used By:** Operator Dashboard
-* **Authentication:** Required (Operator Role)
+- **Endpoint:** `GET /api/sessions/{id}`
+- **Used By:** Operator Dashboard
+- **Authentication:** Required (Operator Role)
 
 **Response:**
 
@@ -783,9 +784,9 @@ Encouragement
 
 بدء شرح الحصة الدراسية باستخدام الـ `id`. العملية بترفض لو الحصة مش موجودة أو لو حالتها مش `Ready`. أول ما الحصة تبدأ، حالتها بتتحول لـ `Explaining` ورقم الـ Chunk الحالي بيبقى `1`، والسيرفر بيبعت Event لحظي (`SessionUpdated`) عبر SignalR.
 
-* **Endpoint:** `POST /api/sessions/{id}/start`
-* **Used By:** Operator Dashboard
-* **Authentication:** Required (Operator Role)
+- **Endpoint:** `POST /api/sessions/{id}/start`
+- **Used By:** Operator Dashboard
+- **Authentication:** Required (Operator Role)
 
 **Response:**
 
@@ -813,7 +814,6 @@ Encouragement
 هنا هنوثق APIs الخاصة بالتواصل بين .NET و FastAPI لمعالجة ملفات PDF وإرجاع محتوى الدروس والـ Chunks.
 تفاصيل الـ Request والـ Response هتتضاف لما نتفق عليها مع فريق الـ AI.
 
-
 ### 2.1 Process Lesson
 
 `POST /ai/process-lesson`
@@ -831,12 +831,12 @@ Sends a lesson PDF to the AI Service for asynchronous processing.
 }
 ```
 
-| Field | Description |
-|---|---|
-| `lessonId` | Unique identifier of the lesson. |
-| `fileUrl` | Relative path of the PDF inside the shared storage folder, e.g. `lessons/<guid>.pdf`. |
-| `gradeLevelEnum` | `Grade1` ... `Grade12`. Used to adapt the explanation level. |
-| `callbackUrl` | Backend endpoint that receives the result. The AI Service posts to it exactly as given. |
+| Field            | Description                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `lessonId`       | Unique identifier of the lesson.                                                        |
+| `fileUrl`        | Relative path of the PDF inside the shared storage folder, e.g. `lessons/<guid>.pdf`.   |
+| `gradeLevelEnum` | `Grade1` ... `Grade12`. Used to adapt the explanation level.                            |
+| `callbackUrl`    | Backend endpoint that receives the result. The AI Service posts to it exactly as given. |
 
 **Response: `202 Accepted`**
 
@@ -911,11 +911,11 @@ Possible error keys: `file`, `pdf`, `llm`, `tts`, `server`.
 
 ### 2.4 Enums
 
-| Enum | Values |
-|---|---|
-| `ChunkTypeEnum` | `Text`, `Equation`, `Diagram`, `Image` |
+| Enum              | Values                                              |
+| ----------------- | --------------------------------------------------- |
+| `ChunkTypeEnum`   | `Text`, `Equation`, `Diagram`, `Image`              |
 | `EmotionTypeEnum` | `Neutral`, `Curiosity`, `Surprise`, `Encouragement` |
-| `GradeLevelEnum` | `Grade1` ... `Grade12` |
+| `GradeLevelEnum`  | `Grade1` ... `Grade12`                              |
 
 ### 2.5 Shared Storage
 
@@ -938,13 +938,15 @@ FastAPI provides interactive Swagger UI at `/docs`, which can be used to inspect
 
 ## 3. Real-time Communication
 
+### Session Hub (`/session-hub`)
+
 التواصل اللحظي بيتم عن طريق **SignalR** لتحديث حالة الحصص والـ Chunks في الـ Dashboard من غير Refresh.
 
 ### Connection Details
 
-* **Hub URL:** `/session-hub`
-* **Used By:** Operator Dashboard
-* **Authentication:**  JWT Token (بيتبعت في الـ Query String عن طريق `accessTokenFactory` في SignalR Client بالشكل `?access_token=<your_token>`)
+- **Hub URL:** `/session-hub`
+- **Used By:** Operator Dashboard
+- **Authentication:** JWT Token (بيتبعت في الـ Query String عن طريق `accessTokenFactory` في SignalR Client بالشكل `?access_token=<your_token>`)
 
 ---
 
@@ -954,9 +956,9 @@ FastAPI provides interactive Swagger UI at `/docs`, which can be used to inspect
 
 انضمام الأوبريتور لجروب `active-sessions` لاستقبال أي تحديثات لحظية على كل الحصص المفتوحة.
 
-* **Method Name:** `JoinActiveSessions`
-* **Parameters:** None
-* **Group:** `active-sessions`
+- **Method Name:** `JoinActiveSessions`
+- **Parameters:** None
+- **Group:** `active-sessions`
 
 ---
 
@@ -966,8 +968,8 @@ FastAPI provides interactive Swagger UI at `/docs`, which can be used to inspect
 
 بيتبعت لكل المتصلين في جروب `active-sessions` أول ما تتغير حالة أي حصة (مثل التحول من `Preparing` إلى `Ready`) أو يتغير رقم الـ Chunk الحالي.
 
-* **Event Name:** `SessionUpdated`
-* **Target Group:** `active-sessions`
+- **Event Name:** `SessionUpdated`
+- **Target Group:** `active-sessions`
 
 **Payload:**
 
@@ -982,6 +984,85 @@ FastAPI provides interactive Swagger UI at `/docs`, which can be used to inspect
   "currentChunkOrder": 0
 }
 ```
+
+### Classroom Hub (`/classroom-hub`)
+
+الهاب ده مسؤول عن التواصل اللحظي أثناء شرح الحصة بين الباك إند، السبورة الذكية (Board)، والروبوت (Python).
+
+#### Connection Details
+
+- **Hub URL:** `/classroom-hub`
+- **Used By:** Classroom Board Frontend, Python Robot Client
+- **Authentication:** Not Required
+
+---
+
+#### Client-to-Server Methods (`invoke`)
+
+ميثودز بيناديها الـ Client باستخدام `connection.invoke(...)`.
+
+##### JoinClassroom
+
+انضمام السبورة أو الروبوت لجروب الفصل لاستقبال محتوى الشرح (الـ Chunks) وإشعارات انتهاء الحصة. لازم تتنادى أول ما الاتصال يفتح.
+
+- **Method Name:** `JoinClassroom`
+- **Used By:** Classroom Board Frontend, Python Robot Client
+- **Parameters:** `classroomId` (`Guid`)
+- **Group:** `classroom-{classroomId}`
+
+##### AudioFinished
+
+إبلاغ السيرفر إن الروبوت خلص قراءة وتشغيل الصوت الخاص بالـ Chunk الحالي، عشان السيرفر يبعت الـ Chunk اللي بعده أو ينهي الحصة لو الدرس خلص.
+
+- **Method Name:** `AudioFinished`
+- **Used By:** Python Robot Client
+- **Parameters:** `sessionId` (`Guid`)
+
+---
+
+#### Server-to-Client Events (`on`)
+
+أحداث بيبعتها السيرفر تلقائيًا للجروب والـ Clients بيستمعوا ليها باستخدام `connection.on(...)`.
+
+##### DeliverChunk
+
+بيتبعت لكل المتصلين في جروب الفصل أول ما الحصة تبدأ (لأول Chunk) أو بعد ما الروبوت يبعت `AudioFinished` (لباقي الـ Chunks بالترتيب).
+
+- **Event Name:** `DeliverChunk`
+- **Target Group:** `classroom-{classroomId}`
+
+**Payload:**
+
+```json
+{
+  "boardText": "Chapter 1: Introduction to Physics",
+  "audioUrl": "audios/01a232d6-c790-7197-aa0f-43c04fd0a4ba/chunk-1.mp3",
+  "imageUrl": "images/01a232d6-c790-7197-aa0f-43c04fd0a4ba/p1_img1.png",
+  "chunkTypeEnum": "Text",
+  "emotionTypeEnum": "Encouragement",
+  "sessionId": "01a24310-1122-7abc-9def-1234567890ab",
+  "pageNumber": 1,
+  "pageTitle": "Introduction"
+}
+```
+
+_(ملحوظة: مسارات `audioUrl` و `imageUrl` بترجع كـ Relative Path أو نص فاضي `""` لو مفيش ملف؛ عشان تعرضها أو تشغلها ركّب عليها رابط السيرفر بالشكل `http://localhost:5019/edubot-storage/{path}`)._
+
+##### SessionEnded
+
+بيتبعت لكل المتصلين في جروب الفصل لما آخر Chunk في الدرس يخلص والروبوت يبعت `AudioFinished`، عشان السبورة تقفل العرض وترجع لشاشة الانتظار. (في نفس اللحظة السيرفر بيبعت `SessionUpdated` بحالة `Completed` على `/session-hub` للأوبريتور).
+
+- **Event Name:** `SessionEnded`
+- **Target Group:** `classroom-{classroomId}`
+
+**Payload:**
+
+```json
+"01a24310-1122-7abc-9def-1234567890ab"
+```
+
+_(الـ Payload هنا هو `sessionId` كـ String)._
+
 ---
 
 ### ملاحظات
