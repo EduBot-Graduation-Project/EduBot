@@ -1,5 +1,4 @@
-﻿
-import os
+﻿import os
 import logging
 
 from fastapi import APIRouter, HTTPException
@@ -13,8 +12,6 @@ from backend.services.speech_service import SpeechService
 from backend.services.chunk_service import ChunkService
 from backend.services.lesson_reader import LessonReader
 
-from features.tts import configure_tts
-
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -26,7 +23,6 @@ router = APIRouter()
 storage = AudioStorage()
 lesson_reader = LessonReader()
 
-# Separate API keys for each authorized user.
 api_keys = {
     "main": os.getenv("GEMINI_API_KEY_1"),
     "team": os.getenv("GEMINI_API_KEY_2"),
@@ -48,10 +44,6 @@ for owner, api_key in api_keys.items():
         )
 
 
-# Register all available TTS services for the lesson pipeline.
-configure_tts(speech_services)
-
-
 def get_services(owner: str):
     if owner not in api_keys:
         raise HTTPException(
@@ -70,7 +62,7 @@ def get_services(owner: str):
 
 @router.get("/")
 def home():
-    return {"message": "Educational Robot API is running"}
+    return {"message": "Educational Robot TTS API is running"}
 
 
 @router.post("/generate", response_model=SpeechResponse)
