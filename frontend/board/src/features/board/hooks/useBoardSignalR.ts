@@ -1,67 +1,53 @@
 import { useEffect } from 'react'
 import { buildHubConnection } from '../../../shared/lib/signalrClient'
-import { useBoardStore } from '../store/useBoardStore'
-import type {
-  ActiveSession,
-  ChunkChangedEvent,
-  RobotStatusChangedEvent,
-  SessionEndedEvent,
-} from '../types/board.types'
+import type { ClassroomChunkDto, ConnectionStatus } from '../types/board.types'
 
-export function useBoardSignalR(classroomId: string, onReconnected: () => void) {
+export function useBoardSignalR(
+  classroomId: string,
+  onChunkDelivered: (chunk: ClassroomChunkDto) => void,
+  onSessionEnded: (sessionId: string) => void,
+  onConnectionStatusChange?: (status: ConnectionStatus) => void,
+) {
   useEffect(() => {
-    if (!classroomId) return
-
-    const { setSession, applyChunkChanged, setRobotSpeaking, endSession, setConnectionStatus } =
-      useBoardStore.getState()
+    if (!classroomId) {
+      onConnectionStatusChange?.('disconnected')
+      return
+    }
 
     const connection = buildHubConnection()
     let disposed = false
 
-    connection.on('SessionStarted', (p: ActiveSession) => setSession(p))
-    connection.on('ChunkChanged', (p: ChunkChangedEvent) => applyChunkChanged(p))
-    connection.on('RobotStatusChanged', (p: RobotStatusChangedEvent) =>
-      setRobotSpeaking(p.sessionId, p.isRobotSpeaking),
-    )
-    connection.on('SessionEnded', (p: SessionEndedEvent) => endSession(p.sessionId))
+    connection.on('DeliverChunk', (chunk: ClassroomChunkDto) => onChunkDelivered(chunk))
+    connection.on('SessionEnded', (sessionId: string) => onSessionEnded(sessionId))
 
-    connection.onreconnecting(() => setConnectionStatus('reconnecting'))
+    connection.onreconnecting(() => onConnectionStatusChange?.('reconnecting'))
     connection.onreconnected(async () => {
-      setConnectionStatus('connected')
       try {
         await connection.invoke('JoinClassroom', classroomId)
-      } catch (err) {
-        console.error('JoinClassroom failed after reconnect', err)
+        onConnectionStatusChange?.('connected')
+      } catch (error) {
+        console.error('JoinClassroom failed after reconnect', error)
+        onConnectionStatusChange?.('disconnected')
       }
-      onReconnected()
     })
-    connection.onclose(() => setConnectionStatus('disconnected'))
+    connection.onclose(() => onConnectionStatusChange?.('disconnected'))
 
     const start = async () => {
       try {
         await connection.start()
         if (disposed) return
-        setConnectionStatus('connected')
         await connection.invoke('JoinClassroom', classroomId)
-      } catch (err) {
-        console.error('SignalR start failed', err)
-        if (!disposed) setConnectionStatus('disconnected')
+        if (!disposed) onConnectionStatusChange?.('connected')
+      } catch (error) {
+        console.error('SignalR start or JoinClassroom failed', error)
+        if (!disposed) onConnectionStatusChange?.('disconnected')
       }
     }
     void start()
 
     return () => {
       disposed = true
-      void (async () => {
-        try {
-          if (connection.state === 'Connected') {
-            await connection.invoke('LeaveClassroom', classroomId)
-          }
-        } catch {
-          // ignore
-        }
-        await connection.stop()
-      })()
+      void connection.stop()
     }
-  }, [classroomId, onReconnected])
+  }, [classroomId, onChunkDelivered, onSessionEnded, onConnectionStatusChange])
 }

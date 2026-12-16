@@ -3,7 +3,7 @@ import { API_BASE_URL } from './apiClient'
 
 export function buildHubConnection(): HubConnection {
   return new HubConnectionBuilder()
-    .withUrl(`${API_BASE_URL}/hubs/classroom`)
+    .withUrl(`${API_BASE_URL}/classroom-hub`)
     .withAutomaticReconnect([0, 2000, 5000, 10000, 20000])
     .configureLogging(LogLevel.Warning)
     .build()

@@ -1,38 +1,83 @@
-import RobotMascot from './RobotMascot'
+import { useEffect, useState } from 'react'
+import ClassroomSelector from './ClassroomSelector'
+import { getClassrooms, type ClassroomDto } from '../api/classroomApi'
 
 interface Props {
   classroomId: string
 }
 
 export default function IdleScreen({ classroomId }: Props) {
+  const [classrooms, setClassrooms] = useState<ClassroomDto[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    void getClassrooms()
+      .then((classrooms) => {
+        if (!active) return
+        setClassrooms(classrooms)
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        setErrorMessage(error instanceof Error ? error.message : 'Unable to load classrooms.')
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const classroomName = classrooms.find((classroom) => classroom.id === classroomId)?.name
+  const leaveClassroom = () => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('classroomId')
+    window.location.assign(url.toString())
+  }
+
   return (
-    <div className="board-bg relative flex h-full w-full flex-col items-center justify-center overflow-hidden text-slate-800">
-      <div className="board-dots absolute inset-0" />
-      <div className="float-a absolute -left-32 top-1/4 h-[32rem] w-[32rem] rounded-full bg-sky-300/40 blur-3xl" />
-      <div className="float-b absolute -right-24 bottom-0 h-[36rem] w-[36rem] rounded-full bg-pink-300/40 blur-3xl" />
-      <div className="float-a absolute right-1/4 top-0 h-[24rem] w-[24rem] rounded-full bg-yellow-200/50 blur-3xl" />
+    <div className='flex h-full w-full items-center justify-center bg-[#F8FAFC] px-6 text-slate-800'>
+      <section className='relative flex w-full max-w-lg flex-col items-center rounded-2xl border border-slate-200 bg-white px-10 py-12 text-center shadow-sm'>
+        {classroomId && (
+          <button
+            type='button'
+            onClick={leaveClassroom}
+            className='absolute top-3 left-4 cursor-pointer border-0 bg-transparent p-1 text-[13px] text-slate-500 transition hover:text-slate-700'
+          >
+            <span aria-hidden='true'>←</span> Leave classroom
+          </button>
+        )}
+        <h1 className='text-3xl font-bold tracking-tight text-[#0F172A]'>EduBot</h1>
 
-      <div className="fade-up relative flex flex-col items-center">
-        <div className="relative mb-4 flex items-center justify-center">
-          <span className="ring absolute h-72 w-72 rounded-full border-4 border-sky-400/60" />
-          <span className="ring absolute h-72 w-72 rounded-full border-4 border-violet-400/50" style={{ animationDelay: '1.2s' }} />
-          <RobotMascot className="h-80 w-80 drop-shadow-xl" />
+        <div className='mt-6 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600'>
+          Classroom:{' '}
+          {classroomName ?? (classroomId || 'Not Assigned')}
         </div>
+        {errorMessage && (
+          <p role='alert' className='mt-3 text-sm text-red-700'>
+            Could not load classrooms: {errorMessage}
+          </p>
+        )}
 
-        <h1 className="text-[9rem] font-black leading-none tracking-tight text-slate-800">
-          Edu<span className="gradient-text">Bot</span>
-        </h1>
+        {!classroomId && (
+          <ClassroomSelector
+            classrooms={classrooms}
+            isLoading={isLoading}
+            errorMessage={errorMessage}
+          />
+        )}
 
-        <div className="card mt-10 rounded-full px-10 py-3 text-3xl font-medium text-slate-500">
-          Classroom{' '}
-          <span className="font-black text-sky-600">{classroomId || '—'}</span>
+        <div className='mt-8'>
+          <p className='text-lg font-semibold text-[#334155]'>Ready for the next lesson</p>
+          <p className='mt-2 text-sm text-slate-500'>
+            Waiting for the operator to start the session...
+          </p>
         </div>
+      </section>
 
-        <p className="mt-14 text-4xl font-bold text-slate-700">
-          Waiting for teacher to start the lesson...
-        </p>
-      </div>
     </div>
   )
 }
-
