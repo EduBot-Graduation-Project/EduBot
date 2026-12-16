@@ -23,7 +23,7 @@ public class ClassroomController(ISender sender) : BaseApiController
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin,Operator")]
+    [AllowAnonymous]
     public async Task<ActionResult<ApiResponse<List<ClassroomResponseDto>>>> GetClassroomsAsync(
         [FromQuery] GetClassroomsQuery query,
         CancellationToken cancellationToken
