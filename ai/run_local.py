@@ -2,6 +2,7 @@
 
     python run_local.py lesson.pdf --text-only      only the text of the PDF (no LLM)
     python run_local.py lesson.pdf --grade Grade6   the whole thing (needs GEMINI_API_KEY)
+    python run_local.py lesson.pdf --grade Grade6 --audio   also creates the mp3 files (needs TTS key + FFmpeg)
 
 The PDF is a normal path, or just a file name that sits in <storage root>/lessons.
 Run it from the ai folder.
@@ -25,6 +26,8 @@ def main() -> None:
                         help="student level, e.g. Grade5")
     parser.add_argument("--text-only", action="store_true",
                         help="only extract the text of the PDF and write it to a .txt file (no LLM)")
+    parser.add_argument("--audio", action="store_true",
+                        help="also create the audio (mp3) of every chunk, saved in <storage>/audios")
     parser.add_argument("--out", type=Path, default=None, help="output file path")
     args = parser.parse_args()
 
@@ -43,6 +46,10 @@ def main() -> None:
         return
 
     payload = generate_payload(pages, GradeLevelEnum(args.grade) if args.grade else None)
+    if args.audio:
+        from audio import synthesize_lesson
+
+        synthesize_lesson(pdf.stem, payload.pages, storage)
     response = ApiResponse(isSuccess=True, message="Lesson processed successfully.", data=payload)
 
     out = args.out or Path(f"{pdf.stem}.chunks.json")
