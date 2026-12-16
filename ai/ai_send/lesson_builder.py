@@ -52,9 +52,10 @@ OUTLINE_RULES = f"""
 THE FIRST BOARD PAGE IS THE LESSON OUTLINE (the agenda). It comes before any content, and the content
 of the book starts from the second board page.
 - Its title is "محتويات الدرس" if the lesson text is Arabic, or "Lesson outline" if it is English.
-- It has 1 or 2 chunks. Its boardText is a short numbered list (one item per line) of the titles of ALL the
-  board pages that come after it, in order, with exactly the same wording as those titles. The outline
-  itself is not in the list. All its boardText together is at most about {BOARD_PAGE_CHARS} characters.
+- It has 1 or 2 chunks. Its boardText is a clean Markdown numbered list (1. ..., 2. ..., each item on its
+  own line) of the titles of ALL the board pages that come after it, in order, with the exact same wording
+  as those titles. Do NOT repeat the outline title inside boardText. All its boardText together is at most
+  about {BOARD_PAGE_CHARS} characters.
 - Its speechText: the greeting, one sentence about what the lesson is about, then the topics in order in
   simple words (first..., then..., at the end...), and a warm invitation to start. If the topics are many,
   use the second chunk for the second half of them.
@@ -62,6 +63,7 @@ of the book starts from the second board page.
   speechText below (Egyptian colloquial Arabic, no symbols) and uses emotionTypeEnum Curiosity or
   Encouragement.
 """
+
 
 GREETING_WITH_OUTLINE = (
     "- Greet the students ONLY in the first chunk of the outline (the first board page of the lesson).\n"
@@ -99,10 +101,12 @@ and the items of a list into one chunk when they belong to the same idea.
 
 For EVERY chunk write:
 - boardText: the part of the textbook that this chunk explains (the outline is the only exception), in the book's OWN words and OWN language
-  (Arabic stays Arabic, English stays English; do not paraphrase, do not translate). It is shown on the
-  board, at most about {board_chunk} characters. The text comes from a PDF and may contain extraction
-  mistakes: fix words that were broken (for example letters separated by a space inside one word, or
-  letters in the wrong order).
+  (Arabic stays Arabic, English stays English; do not paraphrase, do not translate), formatted in clean Markdown:
+  * Do NOT repeat the board page "title" inside boardText (the smartboard header already displays it).
+  * Use standard Markdown lists ("- " for bullet points, never "•", and "1. " for numbered items), with each item on its own line.
+  * Use "**bold**" sparingly for key terms or definitions, and separate paragraphs or lists with a blank line.
+  * Fix broken PDF extraction spacing (such as letters separated by spaces inside one word).
+  It is shown on the board, at most about {board_chunk} characters.
 - speechText: what the robot SAYS about it, ALWAYS in simple Egyptian colloquial Arabic (اللهجة المصرية),
   even when the page is in English. It explains the whole boardText of the chunk in a natural, flowing way
   (several short sentences that follow each other), about {speech_target} characters and NEVER more than
