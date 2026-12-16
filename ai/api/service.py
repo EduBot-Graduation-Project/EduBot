@@ -86,7 +86,7 @@ def build_response(request: ProcessLessonRequest) -> ApiResponse:
             print("Board:", chunk.boardText)
             print("Audio:", chunk.audioUrl)
 
-    # 4) voice files (another teammate's job). Fills chunk.audioUrl.
+    # 4) voice files (audio/ folder). Fills chunk.audioUrl.
     if synthesize_lesson is not None:
         try:
             synthesize_lesson(request.lessonId, payload.pages, storage)
