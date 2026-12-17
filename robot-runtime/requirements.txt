@@ -1,0 +1,2 @@
+msgpack==1.2.4
+signalrcore==1.1.0
