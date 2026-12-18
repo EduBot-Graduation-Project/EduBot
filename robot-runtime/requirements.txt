@@ -1,3 +1,4 @@
 msgpack==1.2.4
 pygame-ce==2.5.8
 signalrcore==1.1.0
+pyserial==3.5
