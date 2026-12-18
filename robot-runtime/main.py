@@ -1,7 +1,8 @@
+from emotions.handler import run_display
 from signalr.client import hub
 
 hub.start()
-
-input("Press Enter to continue...")
-
-hub.stop()
+try:
+    run_display()
+finally:
+    hub.stop()
