@@ -1,49 +1,62 @@
 import pygame
-from emotions.shapes import (
-    CYAN,
-    arc_points,
-    draw_cheeks,
-    draw_curve,
-    draw_eye_gloss,
-    draw_eyebrow,
-    draw_happy_open_mouth,
-    draw_round_open_mouth,
-    draw_smile,
-)
+from emotions.shapes import CYAN, CYAN_DARK, arc_points, draw_curve
+
+LEFT_EYE = (390, 286)
+RIGHT_EYE = (634, 286)
 
 
-# Friendly open eyes and small smile
-def draw_neutral(surface):
-    for center in ((390, 286), (634, 286)):
-        draw_eyebrow(surface, (center[0], 211), 30, 9, color=(58, 135, 188), thickness=7)
-        draw_eye_gloss(surface, center, radius=36)
-    draw_smile(surface, (512, 369), half_width=40, height=20, thickness=13)
+def draw_led_eye(surface, center, width=110, height=130, radius=34, blinking=False):
+    if blinking:
+        height = 14
+        radius = 7
+
+    rect = pygame.Rect(0, 0, width, height)
+    rect.center = center
+
+    # Outer glow
+    pygame.draw.rect(surface, CYAN_DARK, rect.inflate(12, 12), border_radius=radius + 6)
+    # Main eye
+    pygame.draw.rect(surface, CYAN, rect, border_radius=radius)
 
 
-# Eyes looking to the side with raised brow
-def draw_curiosity(surface):
-    draw_eye_gloss(surface, (390, 288), radius=39, pupil_offset=(17, -2))
-    draw_eye_gloss(surface, (634, 288), radius=39, pupil_offset=(17, -2))
-    draw_curve(surface, [(354, 218), (368, 203), (390, 197), (411, 203), (425, 216)], CYAN, 10)
-    draw_curve(surface, [(601, 203), (620, 210), (641, 212), (659, 204)], CYAN, 10)
-    pygame.draw.line(surface, CYAN, (493, 390), (531, 390), 11)
-    pygame.draw.circle(surface, CYAN, (493, 390), 5)
-    pygame.draw.circle(surface, CYAN, (531, 390), 5)
+def draw_neutral(surface, blinking=False):
+    for center in (LEFT_EYE, RIGHT_EYE):
+        draw_led_eye(surface, center, blinking=blinking)
 
 
-# Wide eyes and O-shaped mouth
-def draw_surprise(surface):
-    for center in ((390, 286), (634, 286)):
-        draw_eyebrow(surface, (center[0], 203), 37, 17, color=CYAN, thickness=10)
-        draw_eye_gloss(surface, center, radius=43, add_lower_glint=True)
-    draw_round_open_mouth(surface, (512, 390), radius_x=29, radius_y=35)
+def draw_curiosity(surface, blinking=False):
+    draw_led_eye(
+        surface,
+        (LEFT_EYE[0] + 18, LEFT_EYE[1] + 12),
+        width=106,
+        height=82,
+        radius=28,
+        blinking=blinking,
+    )
+    draw_led_eye(
+        surface,
+        (RIGHT_EYE[0] + 18, RIGHT_EYE[1] - 10),
+        width=120,
+        height=144,
+        radius=38,
+        blinking=blinking,
+    )
 
 
-# Happy curved eyes, pink cheeks, and wide smile
+def draw_surprise(surface, blinking=False):
+    for cx, cy in (LEFT_EYE, RIGHT_EYE):
+        draw_led_eye(
+            surface,
+            (cx, cy - 10),
+            width=128,
+            height=158,
+            radius=56,
+            blinking=blinking,
+        )
+
+
 def draw_encouragement(surface):
-    for cx in (390, 634):
-        draw_eyebrow(surface, (cx, 220), 28, 8, color=(58, 135, 188), thickness=7)
-        eye_points = arc_points(cx, 286, 38, 25, smile=False, count=31)
-        draw_curve(surface, eye_points, CYAN, 13)
-    draw_cheeks(surface)
-    draw_happy_open_mouth(surface, (512, 366))
+    for cx, _ in (LEFT_EYE, RIGHT_EYE):
+        points = arc_points(cx, 298, 52, 34, smile=False, count=31)
+        draw_curve(surface, points, CYAN_DARK, 22)
+        draw_curve(surface, points, CYAN, 14)

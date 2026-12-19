@@ -5,14 +5,14 @@ from emotions.faces import (
     draw_neutral,
     draw_surprise,
 )
-from emotions.shapes import CYAN, SCREEN
+from emotions.shapes import SCREEN
 from shared.contracts import EmotionTypeEnum
 
 # Display settings
 WIDTH = 1024
 HEIGHT = 600
 FPS = 30
-FULLSCREEN = False
+FULLSCREEN = True
 WINDOW_TITLE = "EduBot - Emotion Display"
 
 # Starts on Neutral automatically before any event arrives
@@ -30,26 +30,27 @@ def set_emotion(emotion):
 def draw_emotion(surface, emotion, blinking=False):
     surface.fill(SCREEN)
     if emotion == EmotionTypeEnum.Curiosity:
-        draw_curiosity(surface)
+        draw_curiosity(surface, blinking)
     elif emotion == EmotionTypeEnum.Surprise:
-        draw_surprise(surface)
+        draw_surprise(surface, blinking)
     elif emotion == EmotionTypeEnum.Encouragement:
         draw_encouragement(surface)
     else:
-        draw_neutral(surface)
-
-    if blinking:
-        for cx in (390, 634):
-            pygame.draw.rect(surface, SCREEN, (cx - 48, 238, 96, 98))
-            pygame.draw.rect(surface, CYAN, (cx - 34, 282, 68, 12), border_radius=6)
+        draw_neutral(surface, blinking)
 
 
 # Open the window and draw the current emotion until closed
 def run_display():
     pygame.init()
     try:
-        flags = pygame.FULLSCREEN if FULLSCREEN else pygame.RESIZABLE
-        screen = pygame.display.set_mode((WIDTH, HEIGHT), flags)
+        if FULLSCREEN:
+            screen = pygame.display.set_mode(
+                (0, 0), pygame.FULLSCREEN | pygame.NOFRAME
+            )
+            pygame.mouse.set_visible(False)
+        else:
+            screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.RESIZABLE)
+
         pygame.display.set_caption(WINDOW_TITLE)
         canvas = pygame.Surface((WIDTH, HEIGHT))
         clock = pygame.time.Clock()
