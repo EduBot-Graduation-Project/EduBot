@@ -1,13 +1,22 @@
 import ReactMarkdown from "react-markdown";
 import type { ClassroomChunkDto } from "../types/board.types";
+import { useEffect, useRef } from "react";
 
 interface Props {
   chunks: ClassroomChunkDto[];
 }
 
 export default function SlideDisplay({ chunks }: Props) {
+  const ref = useRef<HTMLDivElement | null>(null);
   const activeChunk = chunks[chunks.length - 1];
   const firstChunk = chunks[0];
+
+  useEffect(() => {
+    if (chunks.length <= 1) return;
+    if (ref.current === null) return;
+
+    ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [chunks.length, firstChunk.sessionId, firstChunk.pageNumber]);
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-slate-50 text-slate-800">
@@ -38,7 +47,10 @@ export default function SlideDisplay({ chunks }: Props) {
             {chunks.map((chunk, index) => (
               <div
                 key={`${chunk.sessionId}-${chunk.pageNumber}-${index}`}
-                className={index > 0 ? "chunk-reveal" : undefined}
+                className={
+                  index > 0 ? "chunk-reveal scroll-mt-6" : "scroll-mt-6"
+                }
+                ref={index === chunks.length - 1 ? ref : null}
               >
                 <ReactMarkdown>{chunk.boardText}</ReactMarkdown>
               </div>
