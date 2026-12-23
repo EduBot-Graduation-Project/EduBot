@@ -1,13 +1,13 @@
-import ReactMarkdown from 'react-markdown'
-import type { ClassroomChunkDto } from '../types/board.types'
+import ReactMarkdown from "react-markdown";
+import type { ClassroomChunkDto } from "../types/board.types";
 
 interface Props {
-  chunks: ClassroomChunkDto[]
+  chunks: ClassroomChunkDto[];
 }
 
 export default function SlideDisplay({ chunks }: Props) {
-  const activeChunk = chunks[chunks.length - 1]
-  const firstChunk = chunks[0]
+  const activeChunk = chunks[chunks.length - 1];
+  const firstChunk = chunks[0];
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-slate-50 text-slate-800">
@@ -18,7 +18,7 @@ export default function SlideDisplay({ chunks }: Props) {
           </div>
           <span className="h-7 w-px shrink-0 bg-slate-200" />
           <h1 className="truncate text-2xl font-semibold text-slate-900">
-            {activeChunk.pageTitle ?? 'Lecture Slide'}
+            {activeChunk.pageTitle ?? "Lecture Slide"}
           </h1>
         </div>
         <span className="shrink-0 text-sm font-medium text-slate-500">
@@ -30,12 +30,15 @@ export default function SlideDisplay({ chunks }: Props) {
         key={`${firstChunk.sessionId}-${firstChunk.pageNumber}`}
         className="min-h-0 flex-1 overflow-y-auto px-8 py-6"
       >
-        <div className="mx-auto w-full max-w-5xl rounded-xl border border-slate-200 bg-white px-14 py-12 shadow-sm">
+        <div
+          className="mx-auto w-full max-w-5xl rounded-xl border border-slate-200 bg-white px-14 py-12 shadow-sm"
+          dir="auto"
+        >
           <div className="board-md space-y-5">
             {chunks.map((chunk, index) => (
               <div
                 key={`${chunk.sessionId}-${chunk.pageNumber}-${index}`}
-                className={index > 0 ? 'chunk-reveal' : undefined}
+                className={index > 0 ? "chunk-reveal" : undefined}
               >
                 <ReactMarkdown>{chunk.boardText}</ReactMarkdown>
               </div>
@@ -51,5 +54,5 @@ export default function SlideDisplay({ chunks }: Props) {
         </span>
       </footer>
     </div>
-  )
+  );
 }
