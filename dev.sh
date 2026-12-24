@@ -40,4 +40,14 @@ echo "Starting Frontend (Board)..."
   npm run dev
 ) &
 
+echo "Starting Robot Runtime (waiting for backend on port 5019)..."
+(
+  until curl -s -o /dev/null http://localhost:5019; do
+    sleep 1
+  done
+  echo "Backend is ready! Launching Robot Runtime..."
+  cd "$ROOT_DIR/robot-runtime"
+  .venv/bin/python main.py
+) &
+
 wait

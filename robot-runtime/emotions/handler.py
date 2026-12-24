@@ -12,7 +12,7 @@ from shared.contracts import EmotionTypeEnum
 WIDTH = 1024
 HEIGHT = 600
 FPS = 30
-FULLSCREEN = True
+FULLSCREEN = False
 WINDOW_TITLE = "EduBot - Emotion Display"
 
 # Starts on Neutral automatically before any event arrives
