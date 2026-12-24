@@ -19,9 +19,10 @@
 
 # Secrets & Environment Variables
 .env
-.env.*
 *.secret
 appsettings.Production.json
+appsettings.Development.json
+!appsettings.Development.json.example
 
 # Python / AI
 __pycache__/
