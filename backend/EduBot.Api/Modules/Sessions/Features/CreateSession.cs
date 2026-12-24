@@ -77,12 +77,13 @@ public class CreateSessionHandler(
                     CurrentChunkOrder = 0,
                     ClassroomId = classroom.Id,
                     LessonId = lesson.Id,
-                    SessionStateEnum = SessionStateEnum.Ready,
+                    SessionStateEnum = SessionStateEnum.Ready
                 };
                 context.Sessions.Add(session);
                 break;
             }
             case LessonStatusEnum.Uploaded:
+            case LessonStatusEnum.Failed:
             {
                 lesson.LessonStatusEnum = LessonStatusEnum.Processing;
                 session = new Session
@@ -90,7 +91,7 @@ public class CreateSessionHandler(
                     CurrentChunkOrder = 0,
                     ClassroomId = classroom.Id,
                     LessonId = lesson.Id,
-                    SessionStateEnum = SessionStateEnum.Preparing,
+                    SessionStateEnum = SessionStateEnum.Preparing
                 };
                 context.Sessions.Add(session);
                 break;
@@ -98,12 +99,6 @@ public class CreateSessionHandler(
             case LessonStatusEnum.Processing:
             {
                 return Result<CreateSessionDto>.Failure("There Is A Session Currently Preparing");
-            }
-            case LessonStatusEnum.Failed:
-            {
-                return Result<CreateSessionDto>.Failure(
-                    "An Error Occurred While Creating The Session"
-                );
             }
         }
 
@@ -113,7 +108,6 @@ public class CreateSessionHandler(
             return Result<CreateSessionDto>.Failure("An Error Occurred While Creating The Session");
 
         if (session.SessionStateEnum == SessionStateEnum.Preparing)
-        {
             try
             {
                 var client = httpClient.CreateClient();
@@ -131,7 +125,7 @@ public class CreateSessionHandler(
                     callbackUrl
                 );
 
-                var response = await client.PostAsJsonAsync<ProcessLessonRequest>(
+                var response = await client.PostAsJsonAsync(
                     "/ai/process-lesson",
                     processLessonRequest,
                     cancellationToken
@@ -146,7 +140,6 @@ public class CreateSessionHandler(
                 await context.SaveChangesAsync(CancellationToken.None);
                 return Result<CreateSessionDto>.Failure("There Is Problem While Creating Session");
             }
-        }
 
         var result = new CreateSessionDto(session.Id, session.SessionStateEnum);
 
