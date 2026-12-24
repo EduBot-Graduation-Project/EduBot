@@ -10,10 +10,10 @@ const STATUS_LABEL: Record<ConnectionStatus, string> = {
   disconnected: 'Disconnected',
 }
 
-const STATUS_COLOR: Record<ConnectionStatus, string> = {
+const STATUS_DOT_COLOR: Record<ConnectionStatus, string> = {
   connected: 'bg-emerald-500',
-  reconnecting: 'bg-amber-400 animate-pulse',
-  disconnected: 'bg-slate-400',
+  reconnecting: 'bg-amber-500 animate-pulse',
+  disconnected: 'bg-muted-foreground/60',
 }
 
 export default function BoardPage() {
@@ -51,17 +51,26 @@ export default function BoardPage() {
     handleConnectionStatusChange,
   )
 
+  const isIdle = pageChunks.length === 0
+  const showStatus = isIdle || connectionStatus !== 'connected'
+
   return (
-    <div className='relative h-full w-full bg-[#F8FAFC]'>
-      {pageChunks.length === 0 ? (
-        <IdleScreen classroomId={classroomId} />
-      ) : (
-        <SlideDisplay chunks={pageChunks} />
+    <div className='relative h-full w-full bg-background text-foreground'>
+      {isIdle ? <IdleScreen classroomId={classroomId} /> : <SlideDisplay chunks={pageChunks} />}
+
+      {showStatus && (
+        <div
+          aria-live='polite'
+          className={
+            isIdle
+              ? 'pointer-events-none absolute right-6 bottom-0 z-10 flex h-12 items-center gap-2 text-xs font-medium text-muted-foreground lg:right-10'
+              : 'pointer-events-none absolute right-6 bottom-4 z-10 flex items-center gap-2 rounded-full border border-border bg-popover px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm lg:right-10'
+          }
+        >
+          <span className={`h-2 w-2 rounded-full ${STATUS_DOT_COLOR[connectionStatus]}`} />
+          {STATUS_LABEL[connectionStatus]}
+        </div>
       )}
-      <div className='absolute right-5 bottom-2 z-20 flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm'>
-        <span className={`h-2 w-2 rounded-full ${STATUS_COLOR[connectionStatus]}`} />
-        {STATUS_LABEL[connectionStatus]}
-      </div>
     </div>
   )
 }
