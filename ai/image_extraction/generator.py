@@ -17,12 +17,35 @@ class AiImageGenerator:
         api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         self.client = genai.Client(api_key=api_key) if api_key else genai.Client()
 
+    def _clean_topic(self, prompt: str) -> str:
+        return " ".join(
+            prompt.replace("**", "").replace("*", "").replace("#", "").replace("-", " ").split()
+        )
+
+    def _build_gemini_prompt(self, prompt: str) -> str:
+        topic = self._clean_topic(prompt)[:400]
+        return (
+            "Create a clean, clear, high-resolution educational illustration for a classroom presentation slide. "
+            f"Topic to visualize: {topic}. "
+            "Style: modern flat vector textbook diagram, balanced composition, soft harmonious colors, "
+            "solid pure white background so it blends cleanly on the board. "
+            "Strict rule: NO text, NO words, NO letters, NO numbers, NO labels, NO watermarks, NO clutter inside the image."
+        )
+
+    def _build_pollinations_prompt(self, prompt: str) -> str:
+        topic = self._clean_topic(prompt)[:140]
+        return f"{topic}, clean flat vector educational illustration, white background, no text, no labels"
+
     def _generate_with_gemini(self, prompt: str) -> bytes | None:
+        full_prompt = self._build_gemini_prompt(prompt)
         response = self.client.models.generate_content(
             model=self.model,
-            contents=prompt,
+            contents=full_prompt,
             config=types.GenerateContentConfig(
                 response_modalities=["IMAGE"],
+                image_config=types.ImageConfig(
+                    aspect_ratio="16:9",
+                ),
             ),
         )
         for part in response.candidates[0].content.parts:
@@ -31,9 +54,7 @@ class AiImageGenerator:
         return None
 
     def _generate_with_pollinations(self, prompt: str) -> bytes | None:
-        clean_prompt = " ".join(
-            prompt.replace("**", "").replace("*", "").replace("-", " ").split()
-        )[:180]
+        clean_prompt = self._build_pollinations_prompt(prompt)
         url = (
             f"https://image.pollinations.ai/prompt/{quote(clean_prompt)}"
             "?width=768&height=512&nologo=true"

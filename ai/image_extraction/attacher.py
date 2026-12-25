@@ -15,6 +15,7 @@ def attach_lesson_images(
     storage: FileStorage,
     extractor: Optional[PdfImageExtractor] = None,
     generator: Optional[AiImageGenerator] = None,
+    max_images_per_page: int = 1,
 ) -> None:
     image_extractor = extractor or PdfImageExtractor()
     image_generator = generator or AiImageGenerator()
@@ -27,39 +28,60 @@ def attach_lesson_images(
 
         page_images = images_by_page.get(page.pageNumber)
         if page_images:
-            _attach_extracted_image(lesson_id, page.chunks[0], page_images[0], storage)
+            _attach_extracted_images(
+                lesson_id,
+                page.chunks,
+                page_images[:max_images_per_page],
+                storage,
+            )
         else:
-            _attach_generated_image(lesson_id, page.pageNumber, page.chunks[0], image_generator, storage)
+            _attach_generated_image(
+                lesson_id,
+                page,
+                image_generator,
+                storage,
+            )
 
 
-def _attach_extracted_image(
+def _attach_extracted_images(
     lesson_id: str,
-    first_chunk: object,
-    img: ExtractedImage,
+    chunks: list,
+    images: List[ExtractedImage],
     storage: FileStorage,
 ) -> None:
-    filename = f"p{img.page_number}_img{img.index}.{img.ext}"
-    first_chunk.imageUrl = storage.save_file(
-        folder=storage.IMAGES,
-        filename=filename,
-        data=img.data,
-        lesson_id=lesson_id,
-    )
+    total_chunks = len(chunks)
+    total_images = len(images)
+
+    for i, img in enumerate(images):
+        target_idx = min(int(i * total_chunks / total_images), total_chunks - 1)
+        filename = f"p{img.page_number}_img{img.index}.{img.ext}"
+        chunks[target_idx].imageUrl = storage.save_file(
+            folder=storage.IMAGES,
+            filename=filename,
+            data=img.data,
+            lesson_id=lesson_id,
+        )
 
 
 def _attach_generated_image(
     lesson_id: str,
-    page_number: int,
-    first_chunk: object,
+    page: LessonPageDTO,
     generator: AiImageGenerator,
     storage: FileStorage,
 ) -> None:
-    topic = getattr(first_chunk, "boardText", "") or getattr(first_chunk, "speechText", "")
+    first_chunk = page.chunks[0]
+    title = getattr(page, "title", "") or getattr(page, "pageTitle", "") or ""
+    chunk_text = getattr(first_chunk, "boardText", "") or getattr(first_chunk, "speechText", "")
+
+    topic = f"{title}. {chunk_text[:200]}".strip()
+    if not topic or topic == ".":
+        return
+
     image_bytes = generator.generate(topic)
     if not image_bytes:
         return
 
-    filename = f"p{page_number}_ai.png"
+    filename = f"p{page.pageNumber}_ai.png"
     first_chunk.imageUrl = storage.save_file(
         folder=storage.IMAGES,
         filename=filename,
