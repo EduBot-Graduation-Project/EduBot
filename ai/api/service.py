@@ -31,6 +31,11 @@ try:  # written by the teammate who owns the voice: audio/__init__.py
 except ImportError:
     synthesize_lesson = None
 
+try:  # image_extraction/__init__.py
+    from image_extraction import attach_lesson_images  # type: ignore[attr-defined]
+except ImportError:
+    attach_lesson_images = None
+
 logger = logging.getLogger(__name__)
 
 CALLBACK_TIMEOUT_SECONDS = 30  # how long we wait for the backend to answer the callback
@@ -95,6 +100,16 @@ def build_response(request: ProcessLessonRequest) -> ApiResponse:
             return _failure("Failed to generate the lesson audio.", "tts", str(exc))
     else:
         logger.warning("audio.synthesize_lesson not found: audioUrl stays null")
+
+    # 5) image files (image_extraction/ folder). Fills chunk.imageUrl.
+    if attach_lesson_images is not None:
+        try:
+            attach_lesson_images(request.lessonId, pdf_path, payload.pages, storage)
+        except Exception as exc:
+            logger.exception("Image extraction step failed for lesson %s", request.lessonId)
+            return _failure("Failed to extract lesson images.", "images", str(exc))
+    else:
+        logger.warning("image_extraction.attach_lesson_images not found: imageUrl stays null")
 
     return ApiResponse(isSuccess=True, message="Lesson processed successfully.", data=payload)
 
