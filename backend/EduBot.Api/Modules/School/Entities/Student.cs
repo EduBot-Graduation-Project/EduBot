@@ -1,10 +1,10 @@
 using EduBot.Api.Modules.Identity.Entities;
+using EduBot.Api.Shared.Entities;
 
 namespace EduBot.Api.Modules.School.Entities;
 
-public class Student
+public class Student:BaseEntity
 {
-    public Guid Id { get; set; }
     public required string Name { get; set; }
     public required string StudentCode { get; set; }
 

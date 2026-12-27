@@ -1,10 +1,10 @@
 using EduBot.Api.Modules.Curriculum.Enums;
+using EduBot.Api.Shared.Entities;
 
 namespace EduBot.Api.Modules.Curriculum.Entities;
 
-public class Lesson
+public class Lesson : BaseEntity
 {
-    public Guid Id { get; set; }
     public required string Title { get; set; }
     public LessonStatusEnum LessonStatusEnum { get; set; } = LessonStatusEnum.Uploaded;
     public int OrderIndex { get; set; } // Order Of Lesson From Curriculum

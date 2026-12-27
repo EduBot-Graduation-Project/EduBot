@@ -1,8 +1,9 @@
+using EduBot.Api.Shared.Entities;
+
 namespace EduBot.Api.Modules.Curriculum.Entities;
 
-public class LessonPage
+public class LessonPage:BaseEntity
 {
-    public Guid Id { get; set; }
     public int PageNumber { get; set; }
     public string? Title { get; set; }
 

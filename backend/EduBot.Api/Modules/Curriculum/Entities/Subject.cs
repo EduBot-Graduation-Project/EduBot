@@ -1,11 +1,11 @@
 using EduBot.Api.Modules.Curriculum.Enums;
+using EduBot.Api.Shared.Entities;
 using EduBot.Api.Shared.Enums;
 
 namespace EduBot.Api.Modules.Curriculum.Entities;
 
-public class Subject
+public class Subject:BaseEntity
 {
-    public Guid Id { get; set; }
     public required string Name { get; set; }
     public string? Description { get; set; }
     public GradeLevelEnum GradeLevelEnum { get; set; }

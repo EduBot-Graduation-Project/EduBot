@@ -1,10 +1,10 @@
 using EduBot.Api.Modules.Curriculum.Enums;
+using EduBot.Api.Shared.Entities;
 
 namespace EduBot.Api.Modules.Curriculum.Entities;
 
-public class LessonChunk
+public class LessonChunk : BaseEntity
 {
-    public Guid Id { get; set; }
     public int OrderIndex { get; set; }
     public required string SpeechText { get; set; }
     public required string BoardText { get; set; }

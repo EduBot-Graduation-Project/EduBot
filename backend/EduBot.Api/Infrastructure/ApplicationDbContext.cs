@@ -2,6 +2,7 @@ using EduBot.Api.Modules.Curriculum.Entities;
 using EduBot.Api.Modules.Identity.Entities;
 using EduBot.Api.Modules.School.Entities;
 using EduBot.Api.Modules.Sessions.Entities;
+using EduBot.Api.Shared.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -89,5 +90,22 @@ public class ApplicationDbContext(DbContextOptions options)
         modelBuilder.Entity<Classroom>().Property(c => c.GradeLevelEnum).HasConversion<string>();
         modelBuilder.Entity<Subject>().Property(s => s.GradeLevelEnum).HasConversion<string>();
         modelBuilder.Entity<Subject>().Property(s => s.TermEnum).HasConversion<string>();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken=default)
+    {
+        foreach(var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreatedAt = DateTimeOffset.UtcNow;
+                entry.Entity.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+           else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+        }
+        return base.SaveChangesAsync(cancellationToken);
     }
 }

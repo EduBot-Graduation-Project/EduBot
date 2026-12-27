@@ -1,10 +1,10 @@
+using EduBot.Api.Shared.Entities;
 using EduBot.Api.Shared.Enums;
 
 namespace EduBot.Api.Modules.School.Entities;
 
-public class Classroom
+public class Classroom:BaseEntity
 {
-    public Guid Id { get; set; }
     public required string Name { get; set; }
     public GradeLevelEnum GradeLevelEnum { get; set; }
     public ICollection<Student> Students { get; set; } = [];
