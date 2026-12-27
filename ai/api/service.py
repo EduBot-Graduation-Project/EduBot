@@ -106,8 +106,11 @@ def build_response(request: ProcessLessonRequest) -> ApiResponse:
         try:
             attach_lesson_images(request.lessonId, pdf_path, payload.pages, storage)
         except Exception as exc:
-            logger.exception("Image extraction step failed for lesson %s", request.lessonId)
-            return _failure("Failed to extract lesson images.", "images", str(exc))
+            logger.exception(
+                "Image extraction step failed for lesson %s, skipping images: %s",
+                request.lessonId,
+                exc,
+            )
     else:
         logger.warning("image_extraction.attach_lesson_images not found: imageUrl stays null")
 

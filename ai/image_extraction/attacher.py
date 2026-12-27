@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 from typing import List, Optional
 
@@ -6,6 +7,8 @@ from shared.file_storage import FileStorage
 
 from .extractor import ExtractedImage, PdfImageExtractor
 from .generator import AiImageGenerator
+
+logger = logging.getLogger(__name__)
 
 
 def attach_lesson_images(
@@ -20,27 +23,44 @@ def attach_lesson_images(
     image_extractor = extractor or PdfImageExtractor()
     image_generator = generator or AiImageGenerator()
 
-    images_by_page = image_extractor.extract_by_page(pdf_path)
+    try:
+        images_by_page = image_extractor.extract_by_page(pdf_path)
+    except Exception as exc:
+        logger.warning(
+            "Failed to extract images from PDF for lesson %s, skipping extracted images: %s",
+            lesson_id,
+            exc,
+        )
+        images_by_page = {}
 
     for page in pages:
         if not page.chunks:
             continue
 
-        page_images = images_by_page.get(page.pageNumber)
-        if page_images:
-            _attach_extracted_images(
+        try:
+            page_images = images_by_page.get(page.pageNumber)
+            if page_images:
+                _attach_extracted_images(
+                    lesson_id,
+                    page.chunks,
+                    page_images[:max_images_per_page],
+                    storage,
+                )
+            else:
+                _attach_generated_image(
+                    lesson_id,
+                    page,
+                    image_generator,
+                    storage,
+                )
+        except Exception as exc:
+            logger.warning(
+                "Skipping image for page %s in lesson %s: %s",
+                page.pageNumber,
                 lesson_id,
-                page.chunks,
-                page_images[:max_images_per_page],
-                storage,
+                exc,
             )
-        else:
-            _attach_generated_image(
-                lesson_id,
-                page,
-                image_generator,
-                storage,
-            )
+            continue
 
 
 def _attach_extracted_images(
