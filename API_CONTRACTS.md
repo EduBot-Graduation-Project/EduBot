@@ -809,6 +809,52 @@ Encouragement
 
 ---
 
+### Dashboard
+
+عرض ملخص إحصائيات النظام للوحة التحكم.
+
+#### Get Dashboard Overview
+
+جلب إجمالي عدد الطلبة، الفصول، الحصص المكتملة، آخر 5 حصص مكتملة، وتوزيع الحصص المكتملة على آخر 7 أيام (بتوقيت UTC).
+
+- **Endpoint:** `GET /api/dashboard/overview`
+- **Used By:** Admin Dashboard
+- **Authentication:** Required (Admin Role)
+
+**Response:**
+
+```json
+{
+  "isSuccess": true,
+  "message": "",
+  "data": {
+    "studentsCount": 0,
+    "classroomCount": 0,
+    "completedSessionsCount": 0,
+    "lastFinishedSessionsList": [
+      {
+        "id": "01a24310-1122-7abc-9def-1234567890ab",
+        "lessonTitle": "LEC.#1",
+        "classroomName": "A/1",
+        "completedAt": "2026-12-27 14:30:00 +00:00"
+      }
+    ],
+    "sessionsChart": {
+      "Monday": 0,
+      "Tuesday": 0,
+      "Wednesday": 0,
+      "Thursday": 0,
+      "Friday": 0,
+      "Saturday": 0,
+      "Sunday": 0
+    }
+  },
+  "errors": null
+}
+```
+
+---
+
 ## 2. Python AI Service
 
 هنا هنوثق APIs الخاصة بالتواصل بين .NET و FastAPI لمعالجة ملفات PDF وإرجاع محتوى الدروس والـ Chunks.
