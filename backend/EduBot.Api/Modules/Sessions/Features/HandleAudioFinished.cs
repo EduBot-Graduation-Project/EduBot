@@ -39,6 +39,7 @@ public class HandleAudioFinishedHandler(ApplicationDbContext context, IPublisher
         if (nextSessionChunk is null)
         {
             session.SessionStateEnum = SessionStateEnum.Completed;
+            session.CompletedAt = DateTimeOffset.UtcNow;
             await context.SaveChangesAsync(cancellationToken);
 
             await publisher.Publish(
